@@ -36,7 +36,7 @@ export const FACTS: { title: string; items: string[] }[] = [
 			"Made by: Rivetron, in India",
 			"Kind: privacy software that companies run for their own customers' data",
 			"Stage: built and tested against a pretend company. It has no customers yet and is looking for its first pilots",
-			"Code: not public yet. It is being prepared as free software under the GNU AGPL, version 3. The panel for a company's own CRM, team tools and more than one website stay under a commercial licence",
+			"Code: public at https://github.com/rivetron/vowtro, as free software under the GNU AGPL, version 3. The panel for a company's own CRM, team tools and more than one website are under a commercial licence. There is no finished release yet",
 		],
 	},
 	{

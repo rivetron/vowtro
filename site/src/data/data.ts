@@ -469,7 +469,7 @@ export const QUESTIONS = [
 	},
 	{
 		q: "Can we read the code?",
-		a: "Soon. We are preparing Vowtro as free software under the GNU AGPL: everything that finds, deletes, checks and records. The panel for your CRM, team tools and support for more websites stay under a commercial licence. The code is not public yet, and a lawyer still has to read the licences.",
+		a: "Yes. The code is at github.com/rivetron/vowtro. Everything that finds, deletes, checks and records is free software under the GNU AGPL. The panel for your CRM, team tools and support for more websites are under a commercial licence. There is no finished release yet, and a lawyer still has to read the licences.",
 	},
 	{
 		q: "Can we take your name off?",
