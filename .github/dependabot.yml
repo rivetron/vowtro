@@ -19,6 +19,11 @@ updates:
     schedule: { interval: monthly }
     cooldown: { default-days: 7 }
     commit-message: { prefix: build }
+    ignore:
+      # Every installation's database has to be moved to a new major version first, and the backup image has to match it.
+      - { dependency-name: postgres, update-types: ["version-update:semver-major"] }
+      # The drivers for Hive and Spark use a part of Java that stopped working in version 23 (https://openjdk.org/jeps/486).
+      - { dependency-name: eclipse-temurin, update-types: ["version-update:semver-major"] }
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
