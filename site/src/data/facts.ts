@@ -22,7 +22,7 @@ const PRICES: Record<(typeof PLANS)[number]["tier"], string> = {
 };
 
 /** When someone last read these facts against the product. */
-export const FACTS_DATE = "28 December 2026";
+export const FACTS_DATE = "31 December 2026";
 
 /**
  * What Vowtro is, in plain facts. The page for assistants, its text version and the question we suggest are all made
@@ -104,7 +104,7 @@ export const FACTS: { title: string; items: string[] }[] = [
 			),
 			"Every plan has all systems, requests and evidence, and sign-in with a company account through OpenID Connect. Vowtro is not on sale yet, so prices may change",
 			"The words “Protected by Vowtro” come off only on Enterprise",
-			"Free is by invitation for now",
+			"Anyone can build the free edition from the public code today. The code also has a demo with a pretend company. A finished release to download comes later",
 			"Emails are answered within two working days on Starter and one on Growth, in Indian working hours. There is no promise about uptime",
 			"The first three customers pay half of Growth's price for a year, with free setup, for a monthly talk and permission to name them once they are happy with it",
 		],

@@ -171,7 +171,7 @@ export const PLANS = [
 		name: "Free",
 		mark: true,
 		tier: "free",
-		desc: "The whole product on your own server, for one website. Your public pages say “Protected by Vowtro”. By invitation for now.",
+		desc: "The whole product on your own server, for one website. Your public pages say “Protected by Vowtro”. For now you build it yourself from our public code.",
 		seen: "On Free, your cookie banner, consent pages, request form and privacy notice carry our name.",
 	},
 	{
@@ -521,6 +521,6 @@ export const QUESTIONS = [
 	},
 	{
 		q: "Can we try it?",
-		a: "Not by yourself yet, because it is not on sale. Pilots start with a demo on your own computer, with made-up people, so nothing of yours is touched. The first three customers get Growth at half price for a year, with free setup. In return we ask for a talk every month, and to name you once you are happy with it.",
+		a: "Yes. The code at github.com/rivetron/vowtro comes with a demo for your own computer. It needs Docker, and its people are made up, so nothing of yours is touched. If you would rather be shown, write to us. The paid plans are not on sale yet, and we start with pilots. The first three customers get Growth at half price for a year, with free setup. In return we ask for a talk every month, and to name you once you are happy with it.",
 	},
 ];
