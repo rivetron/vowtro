@@ -559,6 +559,21 @@ html.panel {
 				left 1.125rem center;
 		}
 	}
+	/* The colour inside follows the field's own corners. Browsers draw it square. */
+	&[type="color"] {
+		padding: 0.25rem;
+		&::-webkit-color-swatch-wrapper {
+			padding: 0;
+		}
+		&::-webkit-color-swatch {
+			border-color: var(--color-line);
+			border-radius: calc(var(--radius-control) - 0.25rem);
+		}
+		&::-moz-color-swatch {
+			border-color: var(--color-line);
+			border-radius: calc(var(--radius-control) - 0.25rem);
+		}
+	}
 	&[aria-invalid="true"] {
 		border-color: var(--vt-bad);
 		background-color: color-mix(in oklab, var(--vt-bad) 7%, var(--vt-card));

@@ -184,7 +184,7 @@ function Progress({ l, onScope }: { l: ControlList; onScope?: () => void }) {
 						.map((c) => (
 							<span
 								key={c.key}
-								className={`size-3 ${{ good: "bg-good", bad: "bg-bad", warn: "border border-warn", quiet: "" }[TONE[c.state]]}`}
+								className={`size-3 rounded-[3px] ${{ good: "bg-good", bad: "bg-bad", warn: "border border-warn", quiet: "" }[TONE[c.state]]}`}
 							/>
 						))}
 				</div>

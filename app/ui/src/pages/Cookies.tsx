@@ -250,11 +250,11 @@ function Editor({
 										/>
 										<span
 											aria-hidden="true"
-											className="relative h-14 w-full max-w-24 rounded-md border bg-paper"
+											className="relative h-14 w-full max-w-24 rounded-lg border bg-paper"
 										>
 											<span
 												className={cx(
-													"absolute rounded-xs",
+													"absolute rounded-sm",
 													shape,
 													b.position === place ? "bg-accent" : "bg-quiet/45"
 												)}

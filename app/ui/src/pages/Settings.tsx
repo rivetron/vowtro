@@ -211,7 +211,7 @@ function Look() {
 								id="brand"
 								type="color"
 								aria-describedby="brand-hint"
-								className="field h-10.5 w-18! p-1!"
+								className="field h-10.5 w-18!"
 								value={t.accent}
 								onChange={(e) => set(colorsFrom(e.target.value, dark))}
 							/>
@@ -237,7 +237,7 @@ function Look() {
 										key={k}
 										label={{ accent: "Accent", ink: "Text", paper: "Background" }[k]}
 										type="color"
-										className="field h-12 p-1.5"
+										className="field h-12"
 										value={t[k]}
 										onChange={(v) => set({ [k]: v })}
 									/>

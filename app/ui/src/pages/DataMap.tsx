@@ -235,7 +235,7 @@ function Bar({
 						type="search"
 						aria-label="Find on the map"
 						placeholder="Find a system or field"
-						className="field min-w-0 flex-1 sm:w-56 sm:flex-none"
+						className="field min-w-0 flex-1 rounded-button! px-4! sm:w-56 sm:flex-none"
 						value={query}
 						onChange={(e) => onQuery(e.target.value)}
 					/>
