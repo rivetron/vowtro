@@ -1,0 +1,59 @@
+# Alert rules for Prometheus. Each one means that a person has to do something. docs/self-hosting.md shows how to
+# switch the numbers on, with VOWTRO_METRICS_ADDR.
+groups:
+  - name: vowtro
+    rules:
+      - alert: VowtroDown
+        expr: up{job="vowtro"} == 0 or vowtro_database_up == 0
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Vowtro or its database does not answer
+          description: Requests cannot come in, and nothing is deleted or checked.
+      - alert: VowtroWorkStopped
+        expr: vowtro_work_waits > 600
+        for: 5m
+        labels: { severity: critical }
+        annotations:
+          summary: Vowtro's worker has stopped
+          description: Work that was due has waited for more than ten minutes. Restart the worker and look at its log.
+      - alert: VowtroRequestOverdue
+        expr: vowtro_requests_overdue > 0
+        labels: { severity: critical }
+        annotations:
+          summary: "{{ $value }} requests are past their deadline"
+          description: The law gives a fixed time to answer. Open Vowtro and finish them.
+      - alert: VowtroStepFailed
+        expr: vowtro_steps_failed > 0
+        for: 1h
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $value }} steps have failed"
+          description: Vowtro stopped trying. The request in Vowtro says why.
+      - alert: VowtroDataCameBack
+        expr: increase(vowtro_data_returned[1h]) > 0
+        labels: { severity: critical }
+        annotations:
+          summary: Deleted data is back
+          description: A system holds someone again who was deleted from it. A new request waits for approval.
+      - alert: VowtroSystemUnreachable
+        expr: vowtro_systems{health="failing"} > 0
+        for: 2h
+        labels: { severity: warning }
+        annotations:
+          summary: "Vowtro cannot reach {{ $value }} systems"
+          description: Deletions there will fail until the connection works again.
+      - alert: VowtroBackupFailed
+        expr: vowtro_backup_ok == 0 or time() - vowtro_backup_success > 108000
+        for: 15m
+        labels: { severity: critical }
+        annotations:
+          summary: Vowtro has no good backup of the last night
+          description: Settings, Backups says what went wrong.
+      - alert: VowtroDeletionsPaused
+        expr: vowtro_deletions_paused == 1
+        for: 24h
+        labels: { severity: warning }
+        annotations:
+          summary: Deletions have been paused for a day
+          description: Deadlines go on while deletions wait.

@@ -1,0 +1,36 @@
+# Checks the rules: docker run --rm -v "$PWD:/m:ro" --entrypoint promtool prom/prometheus test rules /m/alerts_test.yaml
+rule_files: [alerts.yaml]
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - { series: 'up{job="vowtro"}', values: "1x200" }
+      - { series: vowtro_database_up, values: "1x200" }
+      - { series: vowtro_work_waits, values: "0x200" }
+      - { series: vowtro_requests_overdue, values: "0x200" }
+      - { series: vowtro_steps_failed, values: "0x200" }
+      - { series: vowtro_data_returned, values: "3x200" }
+      - { series: 'vowtro_systems{health="ok"}', values: "4x200" }
+      - { series: vowtro_backup_ok, values: "1x200" }
+      - { series: vowtro_backup_success, values: "0x200" }
+      - { series: vowtro_deletions_paused, values: "0x200" }
+    promql_expr_test:
+      - { expr: 'ALERTS', eval_time: 180m, exp_samples: [] }
+  - interval: 1m
+    input_series:
+      - { series: vowtro_database_up, values: "1x10 0x20" }
+      - { series: vowtro_work_waits, values: "0x10 900x20" }
+      - { series: vowtro_data_returned, values: "3x10 4x20" }
+      - { series: vowtro_backup_ok, values: "0x30" }
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: VowtroDataCameBack
+        exp_alerts: [{ exp_labels: { severity: critical }, exp_annotations: { summary: Deleted data is back, description: A system holds someone again who was deleted from it. A new request waits for approval. } }]
+    promql_expr_test:
+      - expr: count by (alertname) (ALERTS{alertstate="firing"})
+        eval_time: 25m
+        exp_samples:
+          - { labels: '{alertname="VowtroBackupFailed"}', value: 1 }
+          - { labels: '{alertname="VowtroDataCameBack"}', value: 1 }
+          - { labels: '{alertname="VowtroDown"}', value: 1 }
+          - { labels: '{alertname="VowtroWorkStopped"}', value: 1 }
