@@ -1,0 +1,76 @@
+{{- range $part, $command := dict "web" "serve" "worker" "worker" }}
+{{- $set := index $.Values $part }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "vowtro.name" $ }}-{{ $part }}
+  labels: {{ include "vowtro.labels" $ | nindent 4 }}
+    app.kubernetes.io/component: {{ $part }}
+spec:
+  replicas: {{ $set.replicas }}
+  selector:
+    matchLabels: {{ include "vowtro.selector" $ | nindent 6 }}
+      app.kubernetes.io/component: {{ $part }}
+  template:
+    metadata:
+      labels: {{ include "vowtro.labels" $ | nindent 8 }}
+        app.kubernetes.io/component: {{ $part }}
+      {{- with $.Values.podAnnotations }}
+      annotations: {{ toYaml . | nindent 8 }}
+      {{- end }}
+    spec:
+      {{- include "vowtro.pod" $ | nindent 6 }}
+      # A step that is running may take up to two minutes, and is allowed to finish.
+      terminationGracePeriodSeconds: 150
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, fsGroup: 65532, seccompProfile: { type: RuntimeDefault } }
+      {{- if eq $part "web" }}
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector: { matchLabels: { app.kubernetes.io/instance: {{ $.Release.Name }}, app.kubernetes.io/component: web } }
+      {{- end }}
+      containers:
+        - name: {{ $part }}
+          image: {{ include "vowtro.image" $ }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          args: [{{ $command }}]
+          envFrom: [{ secretRef: { name: {{ $.Values.secretName }} } }]
+          env: {{ include "vowtro.env" $ | nindent 12 }}
+          securityContext: {{ include "vowtro.locked" $ | nindent 12 }}
+          resources: {{ toYaml $set.resources | nindent 12 }}
+          ports:
+            {{- if eq $part "web" }}
+            - { name: http, containerPort: 8080 }
+            {{- end }}
+            {{- if $.Values.metrics.enabled }}
+            - { name: metrics, containerPort: {{ $.Values.metrics.port }} }
+            {{- end }}
+          {{- if eq $part "web" }}
+          startupProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 2, failureThreshold: 60 }
+          livenessProbe: { httpGet: { path: /healthz, port: http }, periodSeconds: 20, timeoutSeconds: 5 }
+          readinessProbe: { httpGet: { path: /readyz, port: http }, periodSeconds: 10, timeoutSeconds: 5 }
+          # The service forgets a pod a moment after it is told to stop. Until then the pod still answers.
+          lifecycle: { preStop: { sleep: { seconds: 5 } } }
+          {{- end }}
+          {{- if $.Values.systemSecretsName }}
+          volumeMounts: [{ name: system-secrets, mountPath: /secrets, readOnly: true }]
+          {{- end }}
+      {{- if $.Values.systemSecretsName }}
+      volumes: [{ name: system-secrets, secret: { secretName: {{ $.Values.systemSecretsName }}, defaultMode: 288 } }]
+      {{- end }}
+{{- end }}
+{{- if gt (int .Values.web.replicas) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: {{ include "vowtro.name" . }}-web
+  labels: {{ include "vowtro.labels" . | nindent 4 }}
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels: {{ include "vowtro.selector" . | nindent 6 }}
+      app.kubernetes.io/component: web
+{{- end }}

@@ -1,0 +1,8 @@
+apiVersion: v2
+name: vowtro
+description: Runs Vowtro on Kubernetes. Postgres and the Secrets are yours.
+type: application
+# Of the chart itself. appVersion is the version of Vowtro that it installs unless image.tag says otherwise.
+version: 0.1.0
+appVersion: "0.0.0"
+kubeVersion: ">=1.29.0-0"

@@ -1,0 +1,10 @@
+# Everything switched on, for checks.
+secretName: vowtro
+ownerSecretName: vowtro-owner
+systemSecretsName: vowtro-systems
+baseURL: https://privacy.example.com
+env: { VOWTRO_DUE_DAYS: 30 }
+ingress: { enabled: true, className: nginx, tlsSecretName: tls }
+metrics: { enabled: true, podMonitor: true }
+backup: { enabled: true, env: { VOWTRO_BACKUP_AT: "03:00" } }
+networkPolicy: { enabled: true, from: [{ namespaceSelector: { matchLabels: { name: ingress } } }] }

@@ -1,0 +1,31 @@
+# Updates the tables before new pods start, as their owner.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "vowtro.name" . }}-migrate
+  labels: {{ include "vowtro.labels" . | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 1800
+  template:
+    metadata:
+      labels: {{ include "vowtro.labels" . | nindent 8 }}
+        app.kubernetes.io/component: migrate
+    spec:
+      {{- include "vowtro.pod" . | nindent 6 }}
+      restartPolicy: Never
+      securityContext: { runAsNonRoot: true, runAsUser: 65532, runAsGroup: 65532, seccompProfile: { type: RuntimeDefault } }
+      containers:
+        - name: migrate
+          image: {{ include "vowtro.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args: [migrate]
+          envFrom:
+            - secretRef: { name: {{ .Values.secretName }} }
+            - secretRef: { name: {{ .Values.ownerSecretName }} }
+          env: [{ name: VOWTRO_BASE_URL, value: {{ .Values.baseURL | quote }} }]
+          securityContext: {{ include "vowtro.locked" . | nindent 12 }}
+          resources: { requests: { cpu: 50m, memory: 64Mi }, limits: { memory: 256Mi } }

@@ -1,0 +1,82 @@
+# Two things have to exist before this chart: a Postgres database (14 or newer), and these Secrets in the same namespace.
+# The chart makes neither, because both need care that a chart cannot give. docs/self-hosting.md has the commands.
+
+# Has VOWTRO_SECRET_KEY and VOWTRO_DATABASE_URL, the login that cannot change tables. Other settings that are secret,
+# such as VOWTRO_SMTP_PASSWORD, belong here too.
+secretName: ""
+# Has VOWTRO_OWNER_DATABASE_URL, the login that owns the tables. Only updates and backups get it.
+ownerSecretName: ""
+
+# The address people type, such as https://privacy.example.com.
+baseURL: ""
+
+image:
+  repository: ghcr.io/rivetron/vowtro
+  # Empty means the version of the chart. A digest, such as sha256:..., wins over it.
+  tag: ""
+  digest: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Settings that are not secret, by their names in docs/self-hosting.md.
+env: {}
+  # VOWTRO_SMTP_ADDR: smtp.example.com:587
+
+# A Secret whose keys can be used as $(key) in the address of a system on the map. Never the one above.
+systemSecretsName: ""
+
+web:
+  replicas: 2
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+worker:
+  # More than one is safe: each job is only taken once.
+  replicas: 1
+  resources:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  # The host comes from baseURL.
+  tlsSecretName: ""
+
+metrics:
+  # A port of its own for Prometheus. It is never part of the service or the ingress.
+  enabled: false
+  port: 9090
+  # For the Prometheus operator, which finds pods this way.
+  podMonitor: false
+
+# Saves the database every night, tries each copy out, and notes what a restore would forget.
+backup:
+  enabled: false
+  image:
+    repository: ghcr.io/rivetron/vowtro-backup
+    digest: ""
+  # Settings such as VOWTRO_BACKUP_S3_URL. The two secret ones, VOWTRO_BACKUP_S3_KEY and VOWTRO_BACKUP_S3_SECRET, go into
+  # the Secret named by ownerSecretName.
+  env: {}
+  storage: 10Gi
+  storageClass: ""
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { memory: 512Mi }
+
+# Only lets the ingress controller and Prometheus in. Your cluster's network has to support this.
+networkPolicy:
+  enabled: false
+  # Which pods may open the web app and the numbers. Empty means everything in the cluster.
+  from: []
+
+nodeSelector: {}
+tolerations: []
+affinity: {}
+podAnnotations: {}
