@@ -1,0 +1,71 @@
+# Builds the images of both editions for two kinds of processor and signs a record of how each was built. The names with
+# -ee are the commercial edition, under another licence: see LICENSING.md. Anyone can check it with:
+#   gh attestation verify oci://ghcr.io/rivetron/vowtro:1.0.0 --owner rivetron
+# It does nothing until the repository variable PUBLISH_IMAGES is "true", because pushing an image publishes it.
+name: Images
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions: {}
+concurrency:
+  group: images-${{ github.ref }}
+
+jobs:
+  build:
+    if: vars.PUBLISH_IMAGES == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write
+      # These two sign the record with GitHub's own identity, so there is no key to lose.
+      id-token: write
+      attestations: write
+    strategy:
+      matrix:
+        include:
+          - { image: vowtro, context: app, target: "", edition: "", licence: AGPL-3.0-only }
+          - { image: vowtro-backup, context: app, target: backup, edition: "", licence: AGPL-3.0-only }
+          - { image: vowtro-bridge, context: app/bridge, target: "", edition: "", licence: AGPL-3.0-only }
+          - { image: vowtro-ee, context: app, target: "", edition: ee, licence: LicenseRef-Vowtro-Commercial }
+          - { image: vowtro-ee-backup, context: app, target: backup, edition: ee, licence: LicenseRef-Vowtro-Commercial }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - id: version
+        env: { LICENCE_KEY: "${{ vars.VOWTRO_LICENCE_KEY }}" }
+        run: |
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          [ -n "$LICENCE_KEY" ] || { echo "Set the variable VOWTRO_LICENCE_KEY to the public licence key." >&2; exit 1; }
+          # Anyone can make licences for the demo's key.
+          if grep -qF "\"$LICENCE_KEY\"" app/internal/licence/*.go; then echo "VOWTRO_LICENCE_KEY is the demo's key." >&2; exit 1; fi
+          if grep -q '^DRAFT' app/ui/public/licences/commercial.txt; then echo "The commercial licence is still a draft." >&2; exit 1; fi
+      - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with: { registry: ghcr.io, username: "${{ github.actor }}", password: "${{ github.token }}" }
+      - id: push
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          platforms: linux/amd64,linux/arm64
+          push: true
+          tags: ghcr.io/rivetron/${{ matrix.image }}:${{ steps.version.outputs.version }}
+          build-args: |
+            VERSION=${{ steps.version.outputs.version }}
+            EDITION=${{ matrix.edition }}
+            LICENCE_KEY=${{ vars.VOWTRO_LICENCE_KEY }}
+          labels: |
+            org.opencontainers.image.title=${{ matrix.image }}
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+            org.opencontainers.image.version=${{ steps.version.outputs.version }}
+            org.opencontainers.image.licenses=${{ matrix.licence }}
+          sbom: true
+          provenance: mode=max
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-name: ghcr.io/rivetron/${{ matrix.image }}
+          subject-digest: ${{ steps.push.outputs.digest }}
+          push-to-registry: true
