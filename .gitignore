@@ -7,3 +7,16 @@ node_modules/
 out/
 coverage.*
 *.out
+*.tsbuildinfo
+next-env.d.ts
+.wrangler/
+
+app/internal/web/dist/*
+!app/internal/web/dist/.gitkeep
+app/ui/test-results/
+app/ui/playwright-report/
+deploy/customers/
+deploy/backups/
+deploy/old-key-*.txt
+deploy/bridge/
+deploy/releases/
