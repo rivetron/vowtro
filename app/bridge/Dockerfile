@@ -1,11 +1,11 @@
 # The JDBC bridge. It holds no drivers: put the ones you need into the folder that is mounted at /drivers.
-FROM --platform=$BUILDPLATFORM eclipse-temurin:21-jdk-alpine@sha256:c07bb82e004a166b5d3d63b84ad70e2e822f228505e2e0c0b8dfdc2890d22f13 AS build
+FROM --platform=$BUILDPLATFORM eclipse-temurin:25-jdk-alpine@sha256:22edbb1021420ae6e248519d1af07577742314d67d4c60fcbb2e285b7e47fa78 AS build
 WORKDIR /src
 COPY Bridge.java .
 RUN javac -Xlint:all -Werror -d /out Bridge.java
 
 # Some drivers bring compiled code that Alpine cannot run.
-FROM eclipse-temurin:21-jre-noble@sha256:24993b031606539deb2743c4623a63285995177fcabbf8f99378a241dddab5f7
+FROM eclipse-temurin:25-jre-noble@sha256:e1f573688f5faf6da5726c0edc3a52bfd8b160f512532ba3aa5a37a79d5c9ffb
 COPY --from=build /out /app
 RUN useradd -u 10001 bridge && mkdir -p /drivers /config /data && chown bridge /data
 USER 10001
