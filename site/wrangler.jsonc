@@ -1,0 +1,17 @@
+{
+	"$schema": "https://unpkg.com/wrangler/config-schema.json",
+	"name": "vowtro",
+	"compatibility_date": "2026-12-28",
+	"main": "worker.js",
+	"workers_dev": true,
+	"preview_urls": true,
+	"send_metrics": false,
+	"routes": [{ "pattern": "vowtro.rivetron.dev", "custom_domain": true }],
+	"assets": {
+		"directory": "./out",
+		"binding": "ASSETS",
+		"not_found_handling": "404-page",
+		// Everything else is served without running any code
+		"run_worker_first": ["/film/how-vowtro-works.mp4"]
+	}
+}

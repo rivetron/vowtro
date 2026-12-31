@@ -1,0 +1,9 @@
+VTO-02 / VOWTRO
+
+Made by    Rivetron (RVT-01), India
+Made with  Go, Postgres, React, and a healthy distrust of backups
+Rule one   A person approves every deletion
+Rule two   Check again
+Rule three See rule two
+
+No personal data was kept in the making of this website.
