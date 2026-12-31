@@ -1,0 +1,147 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pretend company</title><link rel="icon" href="data:,">
+{{if .Vowtro}}<script src="{{.Vowtro}}/banner.js"></script>
+<script src="{{.Vowtro}}/consent.js" defer></script>
+<script type="text/plain" data-vowtro="analytics">document.cookie="_ga=pretend; path=/";document.getElementById("analytics").textContent="Running"</script>
+<script type="text/plain" data-vowtro="marketing">document.cookie="_fbp=pretend; path=/";document.getElementById("marketing").textContent="Running"</script>
+{{end}}<style>
+body { font: 16px/1.5 system-ui; max-width: 68rem; margin: 2rem auto; padding: 0 1rem; color: #1f1230; background: #f2eee7; }
+h2 { margin: 0 0 .25rem; }
+h3 { margin: 2rem 0 .25rem; }
+section { margin-top: 2.5rem; min-width: 0; }
+section > p { margin: 0 0 1rem; }
+a { color: #5b25b5; }
+button { font: inherit; padding: .5rem 1rem; border: 0; border-radius: 99px; background: #6f32d2; color: #fff; cursor: pointer; }
+:focus-visible { outline: 3px solid #6f32d2; outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.pair { display: grid; gap: 0 2rem; }
+@media (min-width: 60rem) { .pair { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; } }
+
+.wide { overflow-x: auto; border-radius: 1rem; background: #fff; }
+table { border-collapse: collapse; width: 100%; }
+td, th { padding: .6rem 1rem; border-top: 1px solid #e6e0ee; text-align: left; white-space: nowrap; }
+tr:first-child > * { border-top: 0; }
+
+.badge { display: inline-block; padding: 0 .6rem; border-radius: 99px; font-size: .875rem; white-space: nowrap; background: #ebe7f0; color: #4a3d5c; }
+.badge.use { background: #ece4f8; color: #4b1c99; }
+.badge.good { background: #dff1e6; color: #175c39; }
+.badge.warn { background: #fbeccf; color: #7a4100; }
+
+#sign-up { display: grid; gap: 1rem; background: #fff; padding: 1.25rem; border-radius: 1rem; }
+#sign-up label { display: block; }
+#sign-up input[type=email] { font: inherit; width: 100%; box-sizing: border-box; padding: .5rem; }
+#sign-up > button { justify-self: start; }
+
+.cards, .steps { list-style: none; margin: 0; padding: 0; }
+.cards { display: grid; gap: .75rem; }
+.cards > li { background: #fff; border-radius: 1rem; padding: .9rem 1.1rem; }
+.head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem .75rem; margin-bottom: .4rem; font-weight: 600; }
+.steps li { position: relative; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: .15rem 0 .15rem 1.25rem; }
+.steps li::before { content: ""; position: absolute; left: 0; top: .6rem; width: .6rem; height: .6rem; border-radius: 99px; background: #8f7bab; }
+.steps li.use::before { background: #6f32d2; }
+.steps li.good::before { background: #1f7a4c; }
+.steps li.warn::before { background: #b86a00; }
+.steps li:not(:last-child)::after { content: ""; position: absolute; left: .25rem; top: 1.3rem; bottom: -.55rem; width: .1rem; background: #ddd5ea; }
+time { color: #665877; font-size: .875rem; font-variant-numeric: tabular-nums; }
+summary { cursor: pointer; color: #5b25b5; font-size: .875rem; margin-top: .4rem; width: fit-content; }
+#older > summary { font-size: 1rem; margin: .75rem 0; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; margin: .5rem 0 0; }
+</style>
+
+<main>
+<h1>Pretend company</h1>
+<p>These are the systems Vowtro is connected to. Everyone here is invented.</p>
+{{if .Vowtro}}<p>Open Vowtro, signed in as <a href="/open?as=admin">an admin</a>, <a href="/open?as=approver">an approver</a> or <a href="/open?as=viewer">a viewer</a>.
+Or see it <a href="/crm">inside the company’s own CRM</a>, <a href="/team">what the team gets in Slack and Jira</a>, or <a href="/assistant">ask an AI assistant about it</a>.</p>
+{{end}}<div class="actions">
+<form method="post" action="/do/sync-mail"><button>Import the old mailing list again</button></form>
+<form method="post" action="/do/restore-shop"><button>Restore the shop's old backup</button></form>
+<form method="post" action="/do/add-column"><button>Add a gift phone column to orders</button></form>
+{{if .Broken}}<form method="post" action="/do/fix-support"><button>Repair the support desk</button></form>
+{{else}}<form method="post" action="/do/break-support"><button>Break the support desk</button></form>{{end}}
+</div>
+
+<div class="pair">
+{{if .Vowtro}}<section>
+<h2>Sign-up form</h2>
+<p>Say yes to something, and see what Vowtro tells the company.</p>
+{{if .SignedUp}}<p role="status">Thank you, you are signed up. Vowtro has your answers.</p>{{end}}
+<form id="sign-up" method="post" action="/signup"><label>Email address <input type="email" name="email" required></label><div data-vowtro-consent></div><button>Sign up</button></form>
+<p style="margin-top:1rem"><a href="/phone/919800000000">Open the pretend phone</a> to answer on WhatsApp.</p>
+</section>{{end}}
+
+<section id="events">
+<h2>Events received from Vowtro</h2>
+<p>One card for each request or new consent, newest first. The messages never name the person.</p>
+{{if .Stories}}<ol class="cards">{{range .Stories}}{{template "story" .}}{{end}}</ol>
+{{else}}<p>None yet.</p>{{end}}
+{{if .Older}}<details id="older" data-key="older"><summary>{{len .Older}} older</summary><ol class="cards">{{range .Older}}{{template "story" .}}{{end}}</ol></details>{{end}}
+</section>
+</div>
+
+{{if .Vowtro}}<section>
+<h2>Scripts on this page</h2>
+<p>Each one waits for permission in the cookie banner.</p>
+<div class="wide"><table><tr><td>Visitor counter</td><td id="analytics">Waiting</td></tr><tr><td>Ad tracker</td><td id="marketing">Waiting</td></tr></table></div>
+</section>{{end}}
+
+<section id="people">
+<h2 id="stored">Who is stored where</h2>
+<div class="wide" role="region" aria-labelledby="stored" tabindex="0"><table>
+<tr><th>Person</th><th>Shop database</th><th>Email tool</th><th>Support desk</th>{{if .Services}}<th>Payments rows</th><th>Delivery rows</th>{{end}}</tr>
+{{range .Rows}}<tr><td>{{.Email}}</td><td>{{template "state" .Shop}}</td><td>{{template "state" .Mail}}</td><td>{{template "state" .Support}}</td>{{if $.Services}}<td>{{.Payments}}</td><td>{{.Delivery}}</td>{{end}}</tr>
+{{end}}</table></div>
+{{if .Stores}}<h3 id="more">And in seven more kinds of store</h3>
+<p>How many records of each person are there right now. Services that read the event stream hear from Vowtro, act, and confirm by themselves.</p>
+<div class="wide" role="region" aria-labelledby="more" tabindex="0"><table>
+<tr><th>Store</th><th>Made with</th>{{range .People}}<th>{{.Name}}</th>{{end}}</tr>
+{{range .Stores}}<tr><td>{{.Name}}</td><td>{{.Product}}</td>{{range .Counts}}<td>{{.}}</td>{{end}}</tr>
+{{end}}<tr><td>Recommendations</td><td>Reads the events</td>{{range .Recommended}}<td>{{template "state" .}}</td>{{end}}</tr>
+</table></div>{{end}}
+</section>
+</main>
+
+<script>
+// Messages arrive a moment after the page does, so these two parts are fetched again.
+const parts = ["events", "people"];
+const seen = Object.fromEntries(parts.map((id) => [id, document.getElementById(id).outerHTML]));
+const byKey = (root, key) => root.querySelector(`[data-key="${CSS.escape(key)}"]`);
+function localTimes() {
+	for (const t of document.querySelectorAll("time"))
+		t.textContent = new Date(t.dateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+async function refresh() {
+	if (document.hidden) return;
+	let next;
+	try {
+		next = new DOMParser().parseFromString(await (await fetch("/")).text(), "text/html");
+	} catch {
+		return;
+	}
+	for (const id of parts) {
+		const [old, fresh] = [document.getElementById(id), next.getElementById(id)];
+		if (!fresh || fresh.outerHTML === seen[id]) continue;
+		seen[id] = fresh.outerHTML;
+		const open = [...old.querySelectorAll("details[open]")].map((d) => d.dataset.key);
+		const focused = old.contains(document.activeElement) && document.activeElement.closest("[data-key]")?.dataset.key;
+		old.replaceWith(fresh);
+		for (const key of open) byKey(fresh, key)?.setAttribute("open", "");
+		if (focused) {
+			const again = byKey(fresh, focused);
+			(again?.querySelector("summary") ?? again)?.focus({ preventScroll: true });
+		}
+	}
+	localTimes();
+}
+localTimes();
+setInterval(refresh, 2000);
+</script>
+</html>
+
+{{define "state"}}{{if eq . "In use"}}<span class="badge use">{{.}}</span>{{else if eq . "-"}}–{{else}}<span class="badge">{{.}}</span>{{end}}{{end}}
+
+{{define "story"}}<li>
+<div class="head">{{if .Link}}<a href="{{.Link}}" data-key="link-{{.Key}}">{{.Title}}</a>{{else}}<span>{{.Title}}</span>{{end}}{{if .State}}<span class="badge {{.Tone}}">{{.State}}</span>{{end}}</div>
+<ol class="steps">{{range .Steps}}<li class="{{.Tone}}"><span>{{.Text}}</span>{{if not .At.IsZero}}<time datetime="{{.At.Format "2006-01-02T15:04:05Z07:00"}}">{{.At.Format "15:04:05"}} UTC</time>{{end}}</li>{{end}}</ol>
+<details data-key="{{.Key}}"><summary>{{if eq (len .Steps) 1}}The message as sent{{else}}The {{len .Steps}} messages as sent{{end}}</summary><pre>{{.Raw}}</pre></details>
+</li>{{end}}
