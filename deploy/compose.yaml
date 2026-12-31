@@ -1,0 +1,126 @@
+# Vowtro on one machine. Run ./setup.sh first; it writes .env with new secrets.
+name: ${COMPOSE_PROJECT_NAME:-vowtro}
+
+services:
+  # Updates the tables as their owner, sets up the app's own smaller login, and stops.
+  migrate:
+    image: ${VOWTRO_IMAGE:-vowtro:latest}
+    command: [migrate]
+    env_file: .env
+    environment:
+      VOWTRO_DATABASE_URL: &app-login postgres://vowtro_app:${POSTGRES_APP_PASSWORD:?run ./setup.sh first}@db:5432/vowtro
+      VOWTRO_OWNER_DATABASE_URL: postgres://vowtro:${POSTGRES_PASSWORD:?run ./setup.sh first}@db:5432/vowtro
+    depends_on:
+      db:
+        condition: service_healthy
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    networks: [data]
+    logging: &logs
+      options: { max-size: 10m, max-file: "5" }
+
+  app:
+    image: ${VOWTRO_IMAGE:-vowtro:latest}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      VOWTRO_DATABASE_URL: *app-login
+      # .env has the owner's password too. The app must not know it.
+      POSTGRES_PASSWORD: ""
+      VOWTRO_BACKUP_S3_SECRET: ""
+      # Tidy up memory before the limit below is reached. Checking many passwords at once takes the most.
+      GOMEMLIMIT: 400MiB
+    ports:
+      - "${VOWTRO_BIND:-127.0.0.1}:${VOWTRO_PORT:-8080}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    # One busy or broken installation cannot take the whole machine down.
+    mem_limit: ${VOWTRO_MEMORY:-512m}
+    pids_limit: 256
+    networks: [default, data]
+    stop_grace_period: 2m30s
+    logging: *logs
+
+  # Reaches databases that only have a Java driver, such as Db2 or SAP HANA. ./setup.sh bridge turns it on.
+  bridge:
+    profiles: [bridge]
+    image: ${VOWTRO_BRIDGE_IMAGE:-vowtro-bridge:latest}
+    restart: unless-stopped
+    environment:
+      BRIDGE_TOKEN: ${VOWTRO_BRIDGE_TOKEN:-}
+    volumes:
+      - ./bridge/drivers:/drivers:ro
+      - ./bridge/config:/config:ro
+      - ./bridge/data:/data
+    read_only: true
+    # Some drivers unpack a library there and run it.
+    tmpfs: ["/tmp:exec,mode=1777,size=256m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${VOWTRO_BRIDGE_MEMORY:-1g}
+    pids_limit: 256
+    logging: *logs
+
+  # Saves the database every night, tries each copy out, and notes what a restore would forget. ./setup.sh backup turns
+  # it on. It has the owner's login, so nothing outside can reach it.
+  backup:
+    profiles: [backup]
+    image: ${VOWTRO_BACKUP_IMAGE:-vowtro-backup:latest}
+    restart: unless-stopped
+    user: ${VOWTRO_BACKUP_USER:-70:70}
+    environment:
+      VOWTRO_SECRET_KEY: ${VOWTRO_SECRET_KEY:-}
+      VOWTRO_DATABASE_URL: postgres://vowtro:${POSTGRES_PASSWORD:?run ./setup.sh first}@db:5432/vowtro
+      VOWTRO_BACKUP_AT: ${VOWTRO_BACKUP_AT:-02:30}
+      VOWTRO_BACKUP_KEEP_DAYS: ${VOWTRO_BACKUP_KEEP_DAYS:-30}
+      VOWTRO_JOURNAL_EVERY: ${VOWTRO_JOURNAL_EVERY:-5m}
+      VOWTRO_BACKUP_TRY: ${VOWTRO_BACKUP_TRY:-true}
+      VOWTRO_BACKUP_S3_URL: ${VOWTRO_BACKUP_S3_URL:-}
+      VOWTRO_BACKUP_S3_REGION: ${VOWTRO_BACKUP_S3_REGION:-us-east-1}
+      VOWTRO_BACKUP_S3_KEY: ${VOWTRO_BACKUP_S3_KEY:-}
+      VOWTRO_BACKUP_S3_SECRET: ${VOWTRO_BACKUP_S3_SECRET:-}
+    volumes:
+      - ./backups:/backups
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${VOWTRO_BACKUP_MEMORY:-512m}
+    pids_limit: 64
+    networks: [default, data]
+    logging: *logs
+
+  db:
+    image: postgres:18-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: vowtro
+      POSTGRES_DB: vowtro
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./setup.sh first}
+    volumes:
+      - db:/var/lib/postgresql
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: ${VOWTRO_DB_MEMORY:-1g}
+    pids_limit: 256
+    # No way in or out except through the app.
+    networks: [data]
+    healthcheck:
+      test: pg_isready -U vowtro -d vowtro
+      interval: 5s
+      start_period: 30s
+      start_interval: 500ms
+    logging: *logs
+
+networks:
+  data:
+    internal: true
+
+volumes:
+  db:
