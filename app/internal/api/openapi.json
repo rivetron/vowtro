@@ -1,0 +1,1167 @@
+{
+	"openapi": "3.1.0",
+	"info": {
+		"title": "Vowtro API",
+		"version": "1",
+		"summary": "What your own systems can do with an API key",
+		"description": "Create a key under Settings, API keys. Keep it on your server, never in a web page. No key can approve a deletion. Unknown fields are refused, so a typing mistake never goes unnoticed. How to connect systems, forms and banners is in the integration guide."
+	},
+	"servers": [
+		{
+			"url": "/api/v1"
+		}
+	],
+	"security": [
+		{
+			"key": []
+		}
+	],
+	"tags": [
+		{
+			"name": "Requests"
+		},
+		{
+			"name": "Consent"
+		},
+		{
+			"name": "Other"
+		}
+	],
+	"paths": {
+		"/requests": {
+			"get": {
+				"operationId": "listRequests",
+				"tags": [
+					"Requests"
+				],
+				"summary": "List the newest 200 requests",
+				"x-permission": "requests:read",
+				"parameters": [
+					{
+						"name": "open",
+						"in": "query",
+						"description": "true leaves out the ones that ended",
+						"schema": {
+							"type": "boolean"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Request"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					}
+				}
+			},
+			"post": {
+				"operationId": "openRequest",
+				"tags": [
+					"Requests"
+				],
+				"summary": "Open a request",
+				"description": "Safe to repeat: while a withdrawal, erasure, access or portability request for the same person is open, you get that one back. Corrections, grievances, nominations, restrictions and objections are always new.",
+				"x-permission": "requests:write",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/NewRequest"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Request"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					}
+				}
+			}
+		},
+		"/requests/{id}": {
+			"get": {
+				"operationId": "getRequest",
+				"tags": [
+					"Requests"
+				],
+				"summary": "Follow one request, with its steps and evidence",
+				"description": "The person's details are never included.",
+				"x-permission": "requests:read",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"description": "Its ID, or its reference such as VTO-00012",
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/RequestDetail"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					},
+					"404": {
+						"$ref": "#/components/responses/Missing"
+					}
+				}
+			}
+		},
+		"/consents": {
+			"post": {
+				"operationId": "recordConsent",
+				"tags": [
+					"Consent"
+				],
+				"summary": "Record that someone agreed",
+				"description": "Recording the same thing twice changes nothing. Pass on the vowtro_consent field from your form as it is, and add the subject.",
+				"x-permission": "consent:write",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/NewConsent"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Everything this person agreed to",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Consent"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					}
+				}
+			}
+		},
+		"/consents/lookup": {
+			"post": {
+				"operationId": "lookUpConsent",
+				"tags": [
+					"Consent"
+				],
+				"summary": "See what someone agreed to",
+				"description": "The person goes in the body itself, without \"subject\" around it, so that their address is in no log.",
+				"x-permission": "consent:write",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/Subject"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Consent"
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					}
+				}
+			}
+		},
+		"/asks": {
+			"post": {
+				"operationId": "askForConsent",
+				"tags": [
+					"Consent"
+				],
+				"summary": "Email people to ask for consent",
+				"description": "Vowtro leaves out people who already answered or were asked within a year.",
+				"x-permission": "consent:write",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/NewAsk"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Asked"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					}
+				}
+			}
+		},
+		"/systems/{id}/restored": {
+			"post": {
+				"operationId": "reportRestore",
+				"tags": [
+					"Other"
+				],
+				"summary": "Say that a backup was restored",
+				"description": "Vowtro then looks for people who were deleted before. The ID is on the system's card in the data map.",
+				"x-permission": "restores:write",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OK"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					},
+					"404": {
+						"$ref": "#/components/responses/Missing"
+					}
+				}
+			}
+		},
+		"/tasks/{id}/confirm": {
+			"post": {
+				"operationId": "confirmStep",
+				"tags": [
+					"Other"
+				],
+				"summary": "Say that your service did a step",
+				"description": "For systems that Vowtro reaches through a queue or a stream, where the ID is the id of the event, and for deletions in systems where your team deletes. A person approved the step first. Where Vowtro can look, it does, and answers 409 while it still finds something. Confirming twice does no harm.",
+				"x-permission": "steps:confirm",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string",
+							"format": "uuid"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"additionalProperties": false,
+								"properties": {
+									"note": {
+										"type": "string",
+										"maxLength": 500,
+										"description": "What was done. It goes into the evidence.",
+										"examples": [
+											"Removed 3 profiles"
+										]
+									},
+									"nothing": {
+										"type": "boolean",
+										"default": false,
+										"description": "For a deletion: your service held nothing about this person. If no system did, Vowtro tells them so. Answers 409 if Vowtro itself saw something there."
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/OK"
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					},
+					"404": {
+						"$ref": "#/components/responses/Missing"
+					},
+					"409": {
+						"$ref": "#/components/responses/NotYet"
+					}
+				}
+			}
+		},
+		"/flags/evaluate": {
+			"post": {
+				"operationId": "evaluateFlags",
+				"tags": [
+					"Other"
+				],
+				"summary": "See which features are on for a user",
+				"x-permission": "flags:read",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/FlagUser"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"flags": {
+											"type": "object",
+											"additionalProperties": {
+												"type": "boolean"
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					}
+				}
+			}
+		},
+		"/panel/sessions": {
+			"post": {
+				"operationId": "openPanel",
+				"tags": [
+					"Other"
+				],
+				"summary": "Open the panel for someone on your team",
+				"description": "Take the address from your own session, never from the page.",
+				"x-permission": "panel:open",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/PanelUser"
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "Done",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"token": {
+											"type": "string"
+										},
+										"expires_at": {
+											"type": "string",
+											"format": "date-time"
+										}
+									}
+								}
+							}
+						}
+					},
+					"400": {
+						"$ref": "#/components/responses/Wrong"
+					},
+					"401": {
+						"$ref": "#/components/responses/NoKey"
+					},
+					"403": {
+						"$ref": "#/components/responses/NoPermission"
+					},
+					"404": {
+						"$ref": "#/components/responses/Missing"
+					}
+				}
+			}
+		}
+	},
+	"webhooks": {
+		"event": {
+			"post": {
+				"summary": "What Vowtro sends to the addresses under Settings, Webhooks",
+				"description": "Answer with any 2xx status within 30 seconds. Otherwise Vowtro tries four more times, after about 10, 20, 40 and 80 seconds, and then gives up. An event can arrive twice, with the same id. Check the Vowtro-Signature header before you read the body: t is the time in seconds and v1 is the HMAC-SHA256 of \"t.body\" with your signing secret, in hex.",
+				"security": [],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/Event"
+							}
+						}
+					}
+				},
+				"responses": {
+					"2XX": {
+						"description": "You have it"
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"securitySchemes": {
+			"key": {
+				"type": "http",
+				"scheme": "bearer",
+				"description": "An API key. Each call names the permission it needs as x-permission."
+			}
+		},
+		"responses": {
+			"Wrong": {
+				"description": "Something in the call is wrong; the message says what",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
+			},
+			"NoKey": {
+				"description": "The key is missing, wrong or revoked",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
+			},
+			"NoPermission": {
+				"description": "The key does not have the permission, or the module is off",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
+			},
+			"NotYet": {
+				"description": "Vowtro looked, and it is not done yet",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
+			},
+			"Missing": {
+				"description": "There is nothing with this ID",
+				"content": {
+					"application/json": {
+						"schema": {
+							"$ref": "#/components/schemas/Error"
+						}
+					}
+				}
+			}
+		},
+		"schemas": {
+			"Error": {
+				"type": "object",
+				"properties": {
+					"error": {
+						"type": "string"
+					},
+					"code": {
+						"type": "string"
+					}
+				},
+				"required": [
+					"error"
+				]
+			},
+			"OK": {
+				"type": "object",
+				"properties": {
+					"ok": {
+						"type": "boolean"
+					}
+				}
+			},
+			"Subject": {
+				"type": "object",
+				"description": "At least one of these",
+				"minProperties": 1,
+				"properties": {
+					"email": {
+						"type": "string",
+						"format": "email"
+					},
+					"phone": {
+						"type": "string",
+						"description": "With the country code"
+					},
+					"external_id": {
+						"type": "string",
+						"description": "Your own ID for this person"
+					}
+				},
+				"additionalProperties": false
+			},
+			"NewRequest": {
+				"type": "object",
+				"required": [
+					"kind",
+					"subject"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"withdrawal",
+							"erasure",
+							"access",
+							"correction",
+							"grievance",
+							"nomination",
+							"restriction",
+							"portability",
+							"objection"
+						],
+						"description": "nomination needs the DPDP module. restriction, portability and objection need the GDPR module"
+					},
+					"subject": {
+						"$ref": "#/components/schemas/Subject"
+					},
+					"purposes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Keys of the uses to stop. Only for a withdrawal, restriction or objection. Empty means all"
+					},
+					"message": {
+						"type": "string",
+						"maxLength": 4000
+					},
+					"verified_note": {
+						"type": "string",
+						"maxLength": 500,
+						"description": "How you checked who they are. Only send it if you did. Without it, the request waits for your team"
+					}
+				},
+				"examples": [
+					{
+						"kind": "withdrawal",
+						"subject": {
+							"email": "asha@example.com"
+						},
+						"purposes": [
+							"marketing"
+						],
+						"verified_note": "Signed in to their account"
+					}
+				]
+			},
+			"Request": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"ref": {
+						"type": "string",
+						"examples": [
+							"VTO-00012"
+						]
+					},
+					"kind": {
+						"type": "string",
+						"enum": [
+							"withdrawal",
+							"erasure",
+							"access",
+							"correction",
+							"grievance",
+							"nomination",
+							"restriction",
+							"portability",
+							"objection"
+						]
+					},
+					"status": {
+						"type": "string",
+						"enum": [
+							"received",
+							"working",
+							"awaiting_approval",
+							"deleting",
+							"monitoring",
+							"in_review",
+							"completed",
+							"closed"
+						],
+						"description": "received waits for the identity check. awaiting_approval and in_review wait for your team. monitoring means finished, while Vowtro checks that nothing comes back."
+					},
+					"source": {
+						"type": "string"
+					},
+					"person": {
+						"type": "string",
+						"description": "Shortened, such as a***@example.com"
+					},
+					"purposes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						}
+					},
+					"round": {
+						"type": "integer",
+						"description": "Goes up when deleted data came back"
+					},
+					"verified_note": {
+						"type": "string"
+					},
+					"verified_at": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"confirmed_at": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When the person confirmed from their own inbox"
+					},
+					"due_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"outcome": {
+						"type": "string"
+					},
+					"closed_at": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"created_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"attention": {
+						"type": "boolean",
+						"description": "A step failed or waits for someone to do it by hand"
+					},
+					"extended_at": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"waits_until": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time",
+						"description": "When an approved deletion starts. Until then someone can still cancel it in Vowtro"
+					},
+					"extension_reason": {
+						"type": "string"
+					}
+				}
+			},
+			"RequestDetail": {
+				"allOf": [
+					{
+						"$ref": "#/components/schemas/Request"
+					},
+					{
+						"type": "object",
+						"properties": {
+							"tasks": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"id": {
+											"type": "string",
+											"format": "uuid"
+										},
+										"system": {
+											"type": "string"
+										},
+										"action": {
+											"type": "string",
+											"enum": [
+												"stop",
+												"preview",
+												"delete",
+												"recheck",
+												"recheck_use"
+											]
+										},
+										"status": {
+											"type": "string",
+											"enum": [
+												"pending",
+												"done",
+												"failed",
+												"needs_person",
+												"kept",
+												"cancelled"
+											]
+										},
+										"found": {
+											"type": [
+												"integer",
+												"null"
+											]
+										},
+										"detail": {
+											"type": "string"
+										},
+										"error": {
+											"type": "string"
+										},
+										"run_at": {
+											"type": "string",
+											"format": "date-time"
+										},
+										"finished_at": {
+											"type": [
+												"string",
+												"null"
+											],
+											"format": "date-time"
+										}
+									}
+								}
+							},
+							"evidence": {
+								"type": "array",
+								"items": {
+									"type": "object",
+									"properties": {
+										"seq": {
+											"type": "integer"
+										},
+										"at": {
+											"type": "string",
+											"format": "date-time"
+										},
+										"actor": {
+											"type": "string"
+										},
+										"type": {
+											"type": "string"
+										},
+										"summary": {
+											"type": "string"
+										}
+									}
+								}
+							}
+						}
+					}
+				]
+			},
+			"NewConsent": {
+				"type": "object",
+				"required": [
+					"subject",
+					"purposes"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"subject": {
+						"$ref": "#/components/schemas/Subject"
+					},
+					"purposes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Keys of the uses they agreed to"
+					},
+					"notice_version": {
+						"type": "string",
+						"maxLength": 100,
+						"description": "Which privacy notice they saw. Needed unless you send the wording"
+					},
+					"wording": {
+						"type": "string",
+						"description": "From consent.js. It proves what the person read"
+					},
+					"declined": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "From consent.js: the uses they said no to"
+					}
+				},
+				"examples": [
+					{
+						"subject": {
+							"email": "asha@example.com"
+						},
+						"purposes": [
+							"marketing"
+						],
+						"notice_version": "2026-12"
+					}
+				]
+			},
+			"Consent": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"format": "uuid"
+					},
+					"person": {
+						"type": "string"
+					},
+					"purpose": {
+						"type": "string"
+					},
+					"purpose_name": {
+						"type": "string"
+					},
+					"notice_version": {
+						"type": "string"
+					},
+					"granted_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"withdrawn_at": {
+						"type": [
+							"string",
+							"null"
+						],
+						"format": "date-time"
+					},
+					"channel": {
+						"type": "string"
+					},
+					"language": {
+						"type": "string"
+					},
+					"proven": {
+						"type": "boolean",
+						"description": "There is something to show for it"
+					}
+				}
+			},
+			"NewAsk": {
+				"type": "object",
+				"required": [
+					"kind",
+					"emails",
+					"reason"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"kind": {
+						"type": "string",
+						"enum": [
+							"consent",
+							"notice"
+						],
+						"description": "notice tells people who agreed earlier how you use their data"
+					},
+					"emails": {
+						"type": "array",
+						"items": {
+							"type": "string",
+							"format": "email"
+						},
+						"maxItems": 1000
+					},
+					"purposes": {
+						"type": "array",
+						"items": {
+							"type": "string"
+						},
+						"description": "Keys of the uses to ask about"
+					},
+					"language": {
+						"type": "string",
+						"examples": [
+							"hi"
+						]
+					},
+					"reason": {
+						"type": "string",
+						"description": "Why you may write to these people. It goes into the evidence"
+					}
+				}
+			},
+			"Asked": {
+				"type": "object",
+				"properties": {
+					"asked": {
+						"type": "integer"
+					},
+					"agreed": {
+						"type": "integer"
+					},
+					"refused": {
+						"type": "integer"
+					},
+					"recent": {
+						"type": "integer"
+					},
+					"nothing": {
+						"type": "integer"
+					}
+				}
+			},
+			"FlagUser": {
+				"type": "object",
+				"required": [
+					"user_id"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"user_id": {
+						"type": "string"
+					},
+					"attributes": {
+						"type": "object",
+						"additionalProperties": {
+							"type": "string"
+						}
+					}
+				},
+				"examples": [
+					{
+						"user_id": "42",
+						"attributes": {
+							"country": "IN"
+						}
+					}
+				]
+			},
+			"PanelUser": {
+				"type": "object",
+				"required": [
+					"email"
+				],
+				"additionalProperties": false,
+				"properties": {
+					"email": {
+						"type": "string",
+						"format": "email"
+					}
+				}
+			},
+			"Event": {
+				"type": "object",
+				"properties": {
+					"id": {
+						"type": "string",
+						"examples": [
+							"evt_…"
+						]
+					},
+					"event": {
+						"type": "string",
+						"enum": [
+							"request.received",
+							"request.needs_review",
+							"request.needs_approval",
+							"request.due_soon",
+							"request.completed",
+							"request.closed",
+							"task.failed",
+							"task.needs_person",
+							"data.returned",
+							"use.resumed",
+							"consent.granted",
+							"consent.withdrawn",
+							"incident.opened",
+							"incident.due_soon",
+							"control.failed",
+							"system.failing",
+							"system.working",
+							"backup.failed",
+							"evidence.stamped",
+							"evidence.added",
+							"test"
+						],
+						"description": "- `request.received`: A request came in and waits for the identity check\n- `request.needs_review`: Your team has to answer it\n- `request.needs_approval`: Your team decides what is deleted\n- `request.due_soon`: Seven days are left\n- `request.completed`: It is finished\n- `request.closed`: It ended without being carried out\n- `task.failed`: A step in one system failed\n- `task.needs_person`: A step has to be done by hand\n- `data.returned`: Deleted data came back\n- `use.resumed`: Stopped use started again\n- `consent.granted`: Someone agreed to a use\n- `consent.withdrawn`: Someone took it back\n- `incident.opened`: A data incident was opened\n- `incident.due_soon`: A report about an incident is due within a day\n- `control.failed`: A SOC 2 control stopped working\n- `system.failing`: A connected system stopped answering\n- `system.working`: It answers again\n- `backup.failed`: The backup of Vowtro itself did not work\n- `evidence.stamped`: An outside service signed the newest entry of the evidence\n- `evidence.added`: A new entry of the evidence, with everything in it. There are many\n- `test`: You pressed Send a test"
+					},
+					"at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"data": {
+						"type": "object",
+						"description": "For a request: request_id, ref, kind and status, and system when one step in one system is meant. Never personal data"
+					}
+				},
+				"examples": [
+					{
+						"id": "evt_…",
+						"event": "request.completed",
+						"at": "2026-12-23T10:00:00Z",
+						"data": {
+							"request_id": "…",
+							"ref": "VTO-00012",
+							"kind": "erasure",
+							"status": "completed"
+						}
+					}
+				]
+			}
+		}
+	}
+}
