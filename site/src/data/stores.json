@@ -1,0 +1,146 @@
+[
+	{
+		"group": "Databases",
+		"tried": [
+			"PostgreSQL",
+			"MySQL",
+			"MariaDB",
+			"SQL Server",
+			"Oracle Database",
+			"CockroachDB",
+			"YugabyteDB",
+			"TiDB",
+			"Turso and libSQL",
+			"rqlite",
+			"Google Cloud Spanner",
+			"openGauss",
+			"Firebird",
+			"InterSystems IRIS",
+			"Apache Ignite",
+			"H2",
+			"SQLite files",
+			"Microsoft Access files"
+		],
+		"untried": [
+			"OceanBase",
+			"GoldenDB",
+			"Cloudflare D1",
+			"GaussDB",
+			"KingbaseES",
+			"HighGo",
+			"Vastbase",
+			"UXDB",
+			"GBase 8c",
+			"KWDB",
+			"IBM Db2",
+			"IBM Informix",
+			"SAP HANA",
+			"OceanBase, Oracle mode",
+			"Dameng DM8",
+			"YashanDB",
+			"XuguDB",
+			"Oscar (ShenTong)",
+			"SUNDB",
+			"GBase 8s"
+		]
+	},
+	{
+		"group": "Warehouses and analytics",
+		"tried": [
+			"ClickHouse",
+			"Google BigQuery",
+			"Trino",
+			"Apache Doris",
+			"StarRocks",
+			"Databend",
+			"DuckDB files"
+		],
+		"untried": [
+			"Snowflake",
+			"Databricks SQL",
+			"Amazon Redshift",
+			"Presto",
+			"GBase 8a",
+			"Teradata",
+			"Vertica",
+			"Exasol",
+			"Apache Hive",
+			"Apache Spark SQL",
+			"Apache Kyuubi",
+			"Apache Impala",
+			"Transwarp Inceptor and ArgoDB",
+			"Apache Kylin"
+		]
+	},
+	{
+		"group": "Time series",
+		"tried": [
+			"QuestDB",
+			"InfluxDB 2",
+			"InfluxDB 3",
+			"VictoriaMetrics",
+			"Prometheus",
+			"TDengine",
+			"CnosDB",
+			"Apache IoTDB"
+		],
+		"untried": []
+	},
+	{
+		"group": "Documents, search and vectors",
+		"tried": [
+			"MongoDB",
+			"Elasticsearch",
+			"OpenSearch",
+			"Amazon DynamoDB",
+			"Apache Cassandra",
+			"ScyllaDB",
+			"Apache CouchDB",
+			"Neo4j",
+			"Apache HBase",
+			"Apache Solr",
+			"Meilisearch",
+			"Qdrant",
+			"Weaviate",
+			"Chroma",
+			"Milvus"
+		],
+		"untried": [
+			"Easysearch"
+		]
+	},
+	{
+		"group": "Caches and settings",
+		"tried": [
+			"Redis",
+			"Valkey",
+			"Dragonfly",
+			"Memcached",
+			"etcd",
+			"Consul",
+			"Apache ZooKeeper",
+			"Nacos"
+		],
+		"untried": []
+	},
+	{
+		"group": "Queues and streams",
+		"tried": [
+			"Apache Kafka",
+			"RabbitMQ",
+			"Apache Pulsar",
+			"Apache RocketMQ",
+			"NATS JetStream",
+			"MQTT",
+			"Redis Streams",
+			"Amazon SQS"
+		],
+		"untried": [
+			"Amazon SNS",
+			"Amazon Kinesis",
+			"Amazon EventBridge",
+			"Google Cloud Pub/Sub",
+			"Azure Service Bus"
+		]
+	}
+]
