@@ -1,0 +1,48 @@
+VOWTRO: ADDITIONAL TERMS UNDER SECTION 7 OF THE GNU AFFERO GENERAL PUBLIC LICENSE
+
+Copyright (c) 2026 Rivetron
+
+Vowtro is free software: you can redistribute it and/or modify it under the terms of
+version 3 of the GNU Affero General Public License, as published by the Free Software
+Foundation. It is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE.
+
+The terms below add to that licence for every file of Vowtro, except files with ".ee."
+or ".ee_test." in their name, which are under a different licence, and software by others,
+which keeps its own.
+
+1. Author attribution (section 7(b))
+
+   The cookie banner, the consent pages, the request form, the page for someone's own
+   request and the privacy notice show the words "Protected by Vowtro". These words are the
+   author attribution of Vowtro, and they lead to its Appropriate Legal Notices: the page
+   /about with the copyright notice, the absence of warranty, the licence and the way to
+   the source.
+
+   If you convey Vowtro or a work based on it, or let others use a modified version over a
+   network, keep this attribution and those notices on the same pages, where people can
+   read them and follow them. In a modified version, the words may be "Based on Vowtro".
+
+   This term is about words only. You do not have to show a logo.
+
+2. Modified versions (section 7(c))
+
+   Do not misrepresent where Vowtro comes from. Mark a modified version in a reasonable
+   way as different from the original, and say on the page /about who changed it.
+
+3. Names and marks (section 7(e))
+
+   This licence gives no right to use the names "Vowtro" and "Rivetron" or their logos as
+   trade marks. You may use the words that term 1 asks for, and you may say truthfully
+   that something works with Vowtro or is based on it.
+
+4. Additional permission for websites
+
+   A website or an app does not become a work based on Vowtro only because it loads
+   banner.js, consent.js or panel.js from an installation of Vowtro, passes on unmodified
+   copies of them, or uses the documented API. You may do that under terms of your choice
+   for your own website or app.
+
+If one of the terms 1 to 3 is not allowed under section 7 in some place, that term does
+not apply there, and everything else stays as it is.

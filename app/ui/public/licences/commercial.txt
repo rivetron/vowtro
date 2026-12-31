@@ -1,0 +1,56 @@
+DRAFT. A lawyer has not checked this text yet, so nobody should sign or sell under it.
+
+VOWTRO COMMERCIAL LICENCE
+
+Copyright (c) 2026 Rivetron
+
+1. What it covers
+
+   The files of Vowtro with ".ee." or ".ee_test." in their name, and every build of Vowtro
+   that contains them: the commercial edition. All other files of Vowtro are also
+   available under the GNU Affero General Public License, version 3, with additional
+   terms. Nothing here takes away what that licence gives you for those files.
+
+2. What anyone may do without paying
+
+   Read the files, and run and change the commercial edition on your own machines to try
+   it out, to develop and to test. Do not use it for real requests or real people's data.
+
+3. What a subscription gives
+
+   While you have a paid subscription, you may run the commercial edition for your own
+   organisation, on the installation that your licence key was made for, with what your
+   plan includes. You may do so without the duties of the GNU Affero General Public
+   License.
+
+   When a subscription ends, the paid parts stop two weeks later. Requests, deletions,
+   evidence and your data keep working. You may go on with that build as on the Free plan,
+   or change to the community edition. Security fixes stay free on both.
+
+4. What you may not do
+
+   a. Give, sell, rent or host the commercial edition for others, unless we agreed to it in
+      writing.
+   b. Make licence keys, share them, or change or work around the part that checks them or
+      the plan.
+   c. Remove, hide or cover the words "Protected by Vowtro" where your plan shows them, or
+      the page they lead to.
+
+5. Changes you send us
+
+   We may use changes that you send us in any edition of Vowtro.
+
+6. Software by others
+
+   Parts made by others keep their own licences. The page /notices.txt on every
+   installation lists them.
+
+7. No warranty
+
+   As far as the law allows, the software comes as it is, without any warranty, and
+   Rivetron is not liable for damage from using it. A signed agreement between you and
+   Rivetron goes before this text.
+
+8. Law and courts
+
+   To be decided with a lawyer.
