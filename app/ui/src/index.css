@@ -1,0 +1,579 @@
+@import "tailwindcss";
+@import "@fontsource-variable/manrope";
+@import "@fontsource-variable/dm-sans";
+@import "@fontsource-variable/geist-mono";
+
+@font-face {
+	font-family: "Geist Pixel Square";
+	src: url("./fonts/GeistPixel-Square.woff2") format("woff2");
+	font-display: swap;
+}
+
+/* A laptop, where the whole sidebar should still fit. */
+@custom-variant short (@media (max-height: 56rem) and (pointer: fine));
+
+/* theme.ts sets the --vt-* values from the company's theme. Everything else is derived from them. */
+@theme inline {
+	--font-sans: var(--vt-font);
+	--font-display: var(--vt-display);
+	--font-pixel: "Geist Pixel Square", ui-monospace, monospace;
+	--font-mono: "Geist Mono Variable", ui-monospace, monospace;
+	--color-ink: var(--vt-ink);
+	--color-paper: var(--vt-paper);
+	--color-card: var(--vt-card);
+	--color-line: color-mix(in oklab, var(--vt-ink) 16%, var(--vt-paper));
+	--color-soft: color-mix(in oklab, var(--vt-ink) 6%, var(--vt-paper));
+	--color-quiet: var(--vt-quiet);
+	--color-thumb: color-mix(in oklab, var(--vt-ink) 42%, var(--vt-paper));
+	--color-accent: var(--vt-accent);
+	--color-on-accent: var(--vt-on-accent);
+	--color-link: var(--vt-link);
+	--color-tint: color-mix(in oklab, var(--vt-accent) 12%, var(--vt-card));
+	--color-bad: var(--vt-bad);
+	--color-warn: var(--vt-warn);
+	--color-good: var(--vt-good);
+	--radius-box: var(--vt-radius);
+	--radius-control: min(var(--vt-radius), 0.75rem);
+	--radius-button: var(--vt-button);
+	--ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+	:root {
+		--vt-font: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+		--vt-display: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+	}
+	* {
+		/* Worked out here, not at the root, so a preview in other colours gets its own. */
+		border-color: color-mix(in oklab, var(--vt-ink) 16%, var(--vt-paper));
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-thumb) transparent;
+	}
+	html {
+		/* Keeps the page from jumping sideways when a longer page adds a scrollbar. */
+		scrollbar-gutter: stable;
+	}
+	/* People work in the staff pages all day, so everything there is a little smaller. */
+	html.staff {
+		font-size: 93.75%;
+	}
+	/* The page behind a dialog stays still. Padding on the body fills the space its scrollbar had. */
+	html:has(dialog[open]) {
+		overflow: hidden;
+		scrollbar-gutter: auto;
+	}
+	/* Chrome, Edge and Safari draw the same scrollbar this way. Firefox and touch screens use the two properties above. */
+	@supports selector(::-webkit-scrollbar) {
+		@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+			* {
+				scrollbar-width: auto;
+				scrollbar-color: auto;
+			}
+			::-webkit-scrollbar {
+				width: 12px;
+				height: 12px;
+			}
+			::-webkit-scrollbar-track,
+			::-webkit-scrollbar-corner {
+				background: transparent;
+			}
+			/* Safari puts white behind the page's own scrollbar, and styles it from the body. */
+			body::-webkit-scrollbar-track {
+				background: var(--vt-paper);
+			}
+			::-webkit-scrollbar-thumb {
+				min-height: 40px;
+				border: 3px solid transparent;
+				border-radius: 99px;
+				background: var(--color-thumb) content-box;
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background-color: var(--color-quiet);
+			}
+			textarea::-webkit-scrollbar-track {
+				margin-block: 6px;
+			}
+		}
+	}
+	textarea {
+		resize: vertical;
+	}
+	body {
+		background: var(--vt-paper);
+		color: var(--vt-ink);
+		font-family: var(--vt-font);
+		-webkit-font-smoothing: antialiased;
+	}
+	html:has(dialog[open]) body {
+		padding-right: var(--bar, 0px);
+	}
+	h1,
+	h2,
+	h3 {
+		font-family: var(--vt-display);
+		font-weight: 800;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+	button:not(:disabled),
+	summary,
+	select {
+		cursor: pointer;
+	}
+	:focus-visible {
+		outline: 2px solid var(--vt-link);
+		outline-offset: 2px;
+	}
+	dialog::backdrop {
+		background: color-mix(in oklab, var(--vt-shade) 55%, transparent);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		*,
+		::before,
+		::after {
+			/* biome-ignore lint/complexity/noImportantStyles: this preference must win everywhere */
+			animation: none !important;
+			/* biome-ignore lint/complexity/noImportantStyles: this preference must win everywhere */
+			transition: none !important;
+		}
+	}
+	@media print {
+		/* theme.ts writes these on the element itself, and a dark screen must not print pale text. */
+		:root {
+			/* biome-ignore-start lint/complexity/noImportantStyles: see above */
+			--vt-paper: #fff !important;
+			--vt-card: #fff !important;
+			--vt-ink: #16121c !important;
+			--vt-quiet: #55505e !important;
+			--vt-link: #16121c !important;
+			--vt-good: #1b6b45 !important;
+			--vt-warn: #8a5300 !important;
+			--vt-bad: #b3261e !important;
+			/* biome-ignore-end lint/complexity/noImportantStyles: see above */
+		}
+	}
+}
+
+/* The data map. */
+@layer components {
+	.map-paper {
+		background-image: radial-gradient(
+			color-mix(in oklab, var(--vt-ink) 13%, transparent) 1px,
+			transparent 1px
+		);
+		background-size: 22px 22px;
+	}
+	.map-node {
+		transition:
+			opacity 0.2s,
+			transform 0.35s cubic-bezier(0.2, 0, 0, 1),
+			border-color 0.2s,
+			box-shadow 0.2s;
+	}
+	/* Only the contents fade. The box stays solid, so lines keep running behind it. */
+	.map-faded {
+		border-color: var(--color-soft);
+		background-color: color-mix(in oklab, currentColor 4%, var(--vt-paper));
+	}
+	.map-faded > * {
+		opacity: 0.3;
+	}
+	.map-node > * {
+		transition: opacity 0.2s;
+	}
+	@starting-style {
+		.map-node {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+	}
+	.map-flow {
+		animation: map-flow 0.9s linear infinite;
+	}
+	.map-pulse {
+		animation: map-pulse 1.6s ease-out infinite;
+	}
+	.map-read::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: linear-gradient(
+			100deg,
+			transparent 30%,
+			color-mix(in oklab, var(--vt-accent) 20%, transparent) 50%,
+			transparent 70%
+		);
+		background-size: 250% 100%;
+		animation: map-read 1.1s linear infinite;
+		pointer-events: none;
+	}
+	.side-panel {
+		--from: 3rem;
+		transition: transform 0.3s cubic-bezier(0.2, 0, 0, 1);
+	}
+	@starting-style {
+		.side-panel[open] {
+			transform: translateX(var(--from));
+		}
+	}
+	.pop {
+		transition:
+			opacity 0.15s,
+			transform 0.2s var(--ease-out-expo);
+	}
+	@starting-style {
+		.pop:popover-open {
+			opacity: 0;
+			transform: translateY(4px);
+		}
+	}
+	@keyframes map-flow {
+		to {
+			stroke-dashoffset: -12;
+		}
+	}
+	@keyframes map-pulse {
+		from {
+			box-shadow: 0 0 0 0 color-mix(in oklab, currentColor 55%, transparent);
+		}
+		to {
+			box-shadow: 0 0 0 8px transparent;
+		}
+	}
+	@keyframes map-read {
+		from {
+			background-position: 125% 0;
+		}
+		to {
+			background-position: -125% 0;
+		}
+	}
+}
+
+/* How things arrive, open and stay in reach. */
+@layer components {
+	.page-in {
+		animation: page-in 0.35s var(--ease-out-expo) backwards;
+	}
+	@keyframes page-in {
+		from {
+			opacity: 0;
+			transform: translateY(6px);
+		}
+	}
+	/* Something takes a moment (Spinner in ui.tsx). */
+	.spin rect {
+		opacity: calc(0.2 + var(--i) * 0.1);
+		animation: spin-turn 0.8s steps(1) calc((var(--i) - 8) * 0.1s) infinite;
+	}
+	@keyframes spin-turn {
+		0% {
+			opacity: 1;
+		}
+		12.5% {
+			opacity: 0.7;
+		}
+		25% {
+			opacity: 0.45;
+		}
+		37.5% {
+			opacity: 0.18;
+		}
+	}
+	/* Most things load faster than this shows up. */
+	.loading {
+		animation: page-in 0.3s 0.15s backwards;
+	}
+	.modal {
+		transition:
+			opacity 0.2s,
+			transform 0.3s var(--ease-out-expo);
+	}
+	@starting-style {
+		.modal[open] {
+			opacity: 0;
+			transform: translateY(12px) scale(0.985);
+		}
+	}
+	dialog::backdrop {
+		transition: opacity 0.25s;
+	}
+	@starting-style {
+		dialog[open]::backdrop {
+			opacity: 0;
+		}
+	}
+	/* The row grows from nothing, which every browser can animate. It only clips while it moves, so
+	   that focus rings inside stay whole. */
+	.fold::details-content {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition:
+			grid-template-rows 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+			opacity 0.2s,
+			content-visibility 0.25s allow-discrete;
+	}
+	.fold[open]::details-content {
+		grid-template-rows: 1fr;
+		opacity: 1;
+		/* What opens is there at once, so the browser can point at a field in it. */
+		transition:
+			grid-template-rows 0.35s cubic-bezier(0.4, 0, 0.2, 1),
+			opacity 0.25s;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fold::details-content,
+		.fold[open]::details-content {
+			transition: none;
+		}
+	}
+	.fold > :not(summary) {
+		min-height: 0;
+		overflow: hidden;
+	}
+	.fold[open] > :not(summary) {
+		overflow: visible;
+		transition: overflow 0s 0.35s allow-discrete;
+	}
+	.stay {
+		position: sticky;
+		bottom: 0;
+		z-index: 1;
+		margin-block: -0.75rem -1.25rem;
+		padding-block: 1.25rem;
+		background-image: linear-gradient(to top, var(--tw-gradient-from) 70%, transparent);
+	}
+	html:has(.stay) {
+		scroll-padding-bottom: 6rem;
+	}
+	/* The fill behind the chosen one of a few buttons slides to the next. Until its place is known, the button is filled itself. */
+	.glide {
+		position: relative;
+		isolation: isolate;
+	}
+	.glide[data-placed]::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto auto 0;
+		z-index: -1;
+		width: var(--w);
+		height: var(--h);
+		translate: var(--x) var(--y);
+		border-radius: var(--glide-radius, 99px);
+		background: var(--vt-ink);
+		transition:
+			translate 0.4s var(--ease-out-expo),
+			width 0.4s var(--ease-out-expo);
+	}
+	.glide[data-placed] :is([aria-pressed="true"], [aria-current="page"]) {
+		/* biome-ignore lint/complexity/noImportantStyles: it has to win over the fill the button has until then */
+		background: transparent !important;
+	}
+}
+
+/* The small mono line that Rivetron's websites put above a heading. */
+@utility label {
+	color: var(--vt-quiet);
+	font-family: var(--font-mono);
+	font-size: 0.75rem;
+	font-weight: 600;
+	letter-spacing: 0.06em;
+	line-height: 1.45;
+	text-transform: uppercase;
+}
+
+/* Scrolls inside a padded box. The scrollbar sits in the box's right padding (--edge), so the
+   content keeps the same margin on both sides. --bar is the browser's scrollbar width. */
+@utility scroll-area {
+	overflow-y: auto;
+	scrollbar-gutter: stable;
+	margin-right: calc(4px - var(--edge));
+	padding-right: calc(var(--edge) - 4px - var(--bar, 0px));
+}
+
+/* Inside a customer's own platform, Vowtro's typographic habits step back. */
+html.panel {
+	:is(h1, h2, h3) {
+		font-weight: 700;
+		letter-spacing: -0.01em;
+	}
+	h1 {
+		font-size: 1.5rem;
+	}
+	.label {
+		font-family: var(--vt-font);
+		letter-spacing: 0;
+		text-transform: none;
+	}
+	.page-group {
+		display: none;
+	}
+	.font-pixel {
+		font-family: var(--vt-font);
+		font-weight: 700;
+	}
+}
+
+/* Tight capitals are for Latin letters. These scripts have marks above and below the line, and joined letters. */
+:is(h1, h2, h3):lang(
+	ar,
+	as,
+	bn,
+	brx,
+	doi,
+	fa,
+	gu,
+	he,
+	hi,
+	kn,
+	kok,
+	ks,
+	mai,
+	ml,
+	mni,
+	mr,
+	ne,
+	or,
+	pa,
+	sa,
+	sat,
+	sd,
+	ta,
+	te,
+	th,
+	ur
+) {
+	letter-spacing: normal;
+	line-height: 1.4;
+}
+
+/* Checkboxes and radios: a tick and a dot made of pixels. High-contrast modes keep the browser's own. */
+@layer base {
+	@media (forced-colors: none) {
+		:is([type="checkbox"], [type="radio"]) {
+			appearance: none;
+			display: grid;
+			place-content: center;
+			border: 1.5px solid color-mix(in oklab, var(--vt-ink) 55%, var(--vt-card));
+			border-radius: 6px;
+			background: var(--vt-card);
+			cursor: pointer;
+			transition:
+				background-color 0.15s,
+				border-color 0.15s;
+			&::before {
+				content: "";
+				width: 14px;
+				height: 14px;
+				background: var(--vt-card);
+				clip-path: polygon(
+					9.1% 45.5%,
+					27.3% 45.5%,
+					27.3% 54.5%,
+					36.4% 54.5%,
+					36.4% 63.6%,
+					45.5% 63.6%,
+					45.5% 54.5%,
+					54.5% 54.5%,
+					54.5% 45.5%,
+					63.6% 45.5%,
+					63.6% 36.4%,
+					72.7% 36.4%,
+					72.7% 27.3%,
+					90.9% 27.3%,
+					90.9% 45.5%,
+					81.8% 45.5%,
+					81.8% 54.5%,
+					72.7% 54.5%,
+					72.7% 63.6%,
+					63.6% 63.6%,
+					63.6% 72.7%,
+					54.5% 72.7%,
+					54.5% 81.8%,
+					36.4% 81.8%,
+					36.4% 72.7%,
+					27.3% 72.7%,
+					27.3% 63.6%,
+					18.2% 63.6%,
+					18.2% 54.5%,
+					9.1% 54.5%
+				);
+				scale: 0;
+				transition: scale 0.18s var(--ease-out-expo);
+			}
+			&:hover:not(:disabled) {
+				border-color: var(--vt-link);
+			}
+			&:checked {
+				border-color: var(--vt-link);
+				background: var(--vt-link);
+			}
+			&:checked::before {
+				scale: 1;
+			}
+			&:is([aria-invalid="true"], .group-fault *):not(:checked) {
+				border-color: var(--vt-bad);
+			}
+			&:disabled {
+				cursor: default;
+				opacity: 0.55;
+			}
+		}
+		[type="radio"] {
+			border-radius: 99px;
+			&::before {
+				width: 8px;
+				height: 8px;
+				clip-path: none;
+			}
+		}
+	}
+}
+
+@utility field {
+	width: 100%;
+	min-height: 2.625rem;
+	border-width: 1px;
+	border-color: color-mix(in oklab, var(--vt-ink) 45%, var(--vt-card));
+	border-radius: var(--radius-control);
+	background: var(--vt-card);
+	padding: 0.5rem 0.75rem;
+	/* Safari ignores the height of its own select, so the arrow is drawn here for every browser. */
+	&:is(select) {
+		appearance: none;
+		padding-inline-end: 2.25rem;
+		background-image:
+			linear-gradient(45deg, transparent 50%, currentColor 50%),
+			linear-gradient(-45deg, transparent 50%, currentColor 50%);
+		background-position:
+			right 1.125rem center,
+			right 0.8125rem center;
+		background-size: 5px 5px;
+		background-repeat: no-repeat;
+		&:dir(rtl) {
+			background-position:
+				left 0.8125rem center,
+				left 1.125rem center;
+		}
+	}
+	&[aria-invalid="true"] {
+		border-color: var(--vt-bad);
+		background-color: color-mix(in oklab, var(--vt-bad) 7%, var(--vt-card));
+		box-shadow: 0 0 0 1px var(--vt-bad);
+	}
+	@media (pointer: coarse) {
+		min-height: 3rem;
+	}
+}
+
+/* A star on what has to be filled in. Screen readers hear "required" from the field itself. */
+@layer components {
+	.starred::after,
+	.labelled:has(> :required) > label::after {
+		content: " *" / "";
+		color: var(--vt-bad);
+	}
+}
