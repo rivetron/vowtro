@@ -1,0 +1,54 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Pretend team tools</title><link rel="icon" href="data:,">
+<style>
+body { font: 16px/1.5 system-ui; max-width: 68rem; margin: 2rem auto; padding: 0 1rem; color: #1f1230; background: #f2eee7; }
+a { color: #5b25b5; }
+:focus-visible { outline: 3px solid #6f32d2; outline-offset: 2px; }
+#tools { display: grid; gap: 2rem; margin-top: 2rem; }
+@media (min-width: 52rem) { #tools { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; } }
+section { background: #fff; border-radius: 1rem; overflow: hidden; }
+header { background: #1f1230; color: #fff; padding: .75rem 1.25rem; }
+h2 { margin: 0; font-size: 1.125rem; }
+header p { margin: 0; font-size: .875rem; }
+ol { list-style: none; margin: 0; padding: 0; }
+li { padding: 1rem 1.25rem; border-top: 1px solid #e6e0ee; overflow-wrap: anywhere; }
+li p { margin: 0; }
+.who { display: flex; justify-content: space-between; gap: 1rem; font-size: .875rem; color: #665877; }
+.title { font-weight: 600; }
+.open { display: inline-block; margin-top: .6rem; padding: .35rem .9rem; border-radius: .5rem; background: #ece4f8; color: #4b1c99; text-decoration: none; }
+summary { cursor: pointer; color: #5b25b5; font-size: .875rem; margin-top: .6rem; width: fit-content; }
+pre { white-space: pre-wrap; font-size: 13px; margin: .5rem 0 0; }
+</style>
+<main>
+<p><a href="/">Pretend company</a></p>
+<h1>Pretend team tools</h1>
+<p>What the team would see in Slack, Jira and the others. These are not the real tools. No message names a person.</p>
+<div id="tools">{{range .Tools}}<section aria-label="{{.Name}}">
+<header><h2>{{.Name}}</h2>{{with .Where}}<p>{{.}}</p>{{end}}</header>
+<ol>{{range .Posts}}<li>
+<p class="who"><span>Vowtro</span><time datetime="{{.At.Format "2006-01-02T15:04:05Z07:00"}}">{{.At.Format "15:04:05"}} UTC</time></p>
+<p class="title">{{.Title}}</p><p>{{.Detail}}</p>
+<a class="open" href="{{.Link}}">Open in Vowtro</a>
+<details><summary>The message as sent</summary><pre>{{.Raw}}</pre></details>
+</li>{{end}}</ol>
+</section>{{else}}<p>Nothing has been posted yet. Connect a tool in Vowtro under Settings, Team tools.</p>{{end}}</div>
+</main>
+<script>
+const box = document.getElementById("tools");
+let shown = box.innerHTML;
+function localTimes() {
+	for (const t of document.querySelectorAll("time"))
+		t.textContent = new Date(t.dateTime).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}
+// Leaves the page alone while someone reads a message or has the keyboard in it.
+setInterval(async () => {
+	if (document.hidden || box.querySelector("details[open]") || box.contains(document.activeElement)) return;
+	const next = new DOMParser().parseFromString(await (await fetch("/team")).text(), "text/html").getElementById("tools").innerHTML;
+	if (next === shown) return;
+	shown = next;
+	box.innerHTML = next;
+	localTimes();
+}, 2000);
+localTimes();
+</script>
+</html>

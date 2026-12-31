@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>{{.Name}}</title><link rel="icon" href="data:,">
+<style>
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; display: grid; place-content: center; padding: 1.5rem; font: 16px/1.5 "Avenir Next", Avenir, "Segoe UI", Verdana, sans-serif; background: #0f2a33; color: #17303a; }
+main { width: min(24rem, calc(100vw - 3rem)); padding: 1.75rem; border-radius: 10px; background: #fff; animation: in .35s cubic-bezier(.2, 0, 0, 1); }
+h1 { margin: 0; font-size: 1.4rem; }
+p { margin: .35rem 0 1.25rem; color: #566b74; }
+form { display: grid; gap: .5rem; }
+button { display: grid; width: 100%; padding: .65rem .9rem; border: 1px solid #c6d3d8; border-radius: 6px; background: #fff; color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color .15s, background .15s; }
+button:hover { border-color: #0b7a75; background: #f1f8f7; }
+button:focus-visible { outline: 3px solid #0b7a75; outline-offset: 2px; }
+b { font-weight: 600; }
+span { color: #566b74; font-size: .875rem; }
+small { display: block; margin-top: 1.25rem; color: #566b74; }
+@keyframes in { from { opacity: 0; transform: translateY(12px); } }
+@media (prefers-reduced-motion: reduce) { main { animation: none; } }
+</style>
+<main>
+	<h1>{{.Name}}</h1>
+	<p>Pick an account to go on to Vowtro.</p>
+	<form method="post">
+		{{range .Accounts}}<button name="as" value="{{.Key}}"><b>{{.Name}}</b><span>{{.Email}} · {{.Job}}</span></button>{{end}}
+	</form>
+	<small>The pretend company’s sign-in. A real one, such as Google or Microsoft, asks for a password and a second step here.</small>
+</main>
+</html>
