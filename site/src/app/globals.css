@@ -1,0 +1,748 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:is(.dark *));
+@custom-variant not-dark (&:not(.dark *));
+
+/* Paper + Pixel, shared with rivetron.dev. Vowtro swaps the ember for its own accent.
+   A dark accent for paper and a light one for ink; both pass 4.5:1 as text.
+   `inline` so a wrapper (.inv) can re-tone its subtree by redefining the raw HSL tokens. */
+@theme inline {
+	--font-sans: var(--font-dm-sans), "DM Sans", ui-sans-serif, system-ui, sans-serif;
+	--font-display: var(--font-manrope), "Manrope", ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-geist-mono), "Geist Mono", ui-monospace, monospace;
+	--font-pixel: var(--font-geist-pixel-square), "Geist Pixel Square", ui-monospace, monospace;
+
+	--color-border: hsl(var(--border));
+	--color-ring: hsl(var(--ring));
+	--color-background: hsl(var(--background));
+	--color-foreground: hsl(var(--foreground));
+	--color-card: hsl(var(--card));
+	--color-muted: hsl(var(--card));
+	--color-muted-foreground: hsl(var(--muted-foreground));
+	--color-accent: hsl(var(--accent));
+
+	/* A card, and what sits inside one. The inner corner follows the outer one. */
+	--radius-card: var(--radius);
+	--radius-inner: calc(var(--radius) - 0.375rem);
+
+	--ease-out-expo: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The page column: 1200px of content with a fluid gutter (16px on phones) */
+@utility page {
+	width: 100%;
+	max-width: 1280px;
+	margin-inline: auto;
+	padding-inline: clamp(1rem, 4vw, 3rem);
+}
+
+@layer base {
+	:root {
+		--ink: 262 46% 13%;
+		--ink-card: 262 40% 18%;
+		--ink-border: 262 30% 28%;
+		--night: 262 36% 8%;
+		--night-card: 262 32% 11%;
+		--night-border: 262 24% 20%;
+		--deep: 262 62% 52%;
+		--glow: 262 85% 76%;
+	}
+
+	:root {
+		--paper: 38 30% 93%;
+		--emphasis: var(--accent);
+		--radius: 1.125rem;
+		--background: var(--paper);
+		--foreground: var(--ink);
+		--card: 40 25% 88%;
+		--muted-foreground: 260 6% 34%;
+		--border: 36 18% 80%;
+		--ring: var(--ink);
+		--accent: var(--deep);
+		--on-accent: var(--paper);
+		color-scheme: light;
+	}
+
+	.dark {
+		--background: var(--night);
+		--foreground: var(--paper);
+		--card: var(--night-card);
+		--muted-foreground: 36 12% 70%;
+		--border: var(--night-border);
+		--ring: var(--paper);
+		--accent: var(--glow);
+		--on-accent: var(--ink);
+		color-scheme: dark;
+	}
+
+	.inv {
+		--background: var(--ink);
+		--foreground: var(--paper);
+		--card: var(--ink-card);
+		--muted-foreground: 36 12% 70%;
+		--border: var(--ink-border);
+		--ring: var(--paper);
+		--accent: var(--glow);
+		--on-accent: var(--ink);
+		--emphasis: var(--accent);
+	}
+
+	.dark .inv {
+		--background: var(--paper);
+		--foreground: var(--ink);
+		--card: 40 25% 88%;
+		--muted-foreground: 260 6% 34%;
+		--border: 36 18% 80%;
+		--ring: var(--ink);
+		--accent: var(--deep);
+		--on-accent: var(--paper);
+	}
+}
+
+@layer base {
+	*,
+	::after,
+	::before {
+		border-color: var(--color-border, currentColor);
+	}
+	* {
+		scrollbar-width: thin;
+		scrollbar-color: hsl(var(--foreground) / 0.45) transparent;
+	}
+	/* Chrome, Edge and Safari draw the same scrollbar this way. Firefox and touch screens use the two properties above. */
+	@supports selector(::-webkit-scrollbar) {
+		@media (hover: hover) and (pointer: fine) and (forced-colors: none) {
+			* {
+				scrollbar-width: auto;
+				scrollbar-color: auto;
+			}
+			::-webkit-scrollbar {
+				width: 12px;
+				height: 12px;
+			}
+			::-webkit-scrollbar-track,
+			::-webkit-scrollbar-corner {
+				background: transparent;
+			}
+			/* Safari puts white behind the page's own scrollbar, and styles it from the body. */
+			body::-webkit-scrollbar-track {
+				background: hsl(var(--background));
+			}
+			::-webkit-scrollbar-thumb {
+				min-height: 40px;
+				border: 3px solid transparent;
+				border-radius: 99px;
+				background: hsl(var(--foreground) / 0.45) content-box;
+			}
+			::-webkit-scrollbar-thumb:hover {
+				background-color: hsl(var(--foreground) / 0.65);
+			}
+		}
+	}
+	html {
+		scroll-behavior: smooth;
+	}
+	body {
+		background: hsl(var(--background));
+		color: hsl(var(--foreground));
+		font-family: var(--font-sans);
+		line-height: 1.6;
+		overflow-x: clip;
+	}
+	:is(h1, h2, h3) {
+		text-wrap: balance;
+	}
+	:is(p, li) {
+		text-wrap: pretty;
+	}
+	::selection {
+		background: hsl(var(--accent));
+		color: hsl(var(--on-accent));
+	}
+	:focus-visible {
+		outline: 2px solid hsl(var(--ring));
+		outline-offset: 3px;
+		border-radius: 6px;
+	}
+	button:not(:disabled) {
+		cursor: pointer;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+	}
+}
+
+/* Reveal on scroll (components/animated/Reveal.tsx) */
+html.js [data-reveal] {
+	opacity: 0;
+	transform: translateY(28px);
+	transition:
+		opacity 0.8s var(--ease-out-expo),
+		transform 0.8s var(--ease-out-expo);
+}
+html.js [data-reveal][data-in] {
+	opacity: 1;
+	transform: none;
+}
+
+/* ─── Components (shared with workbench) ──────────────────────────
+   In the components layer so Tailwind utilities on the same element still win. */
+@layer components {
+	.display {
+		font-family: var(--font-display);
+		font-weight: 800;
+		letter-spacing: -0.075em;
+		line-height: 0.95;
+		text-wrap: balance;
+	}
+
+	.display em {
+		font-family: var(--font-pixel);
+		font-style: normal;
+		font-weight: 400;
+		font-size: 0.72em;
+		letter-spacing: 0;
+		color: hsl(var(--emphasis));
+	}
+
+	.lead {
+		font-family: var(--font-display);
+		font-weight: 500;
+		font-size: clamp(1.25rem, 2.4vw, 2rem);
+		line-height: 1.25;
+		letter-spacing: -0.035em;
+		text-wrap: balance;
+	}
+
+	.label {
+		font-family: var(--font-mono);
+		font-size: 0.72rem;
+		font-weight: 600;
+		line-height: 1.45;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: hsl(var(--muted-foreground));
+	}
+
+	/* Pill on ink with an arrow disc; the disc turns 45° on hover */
+	.pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 1rem;
+		padding: 0.375rem 0.375rem 0.375rem 1.125rem;
+		border: 1px solid hsl(var(--foreground));
+		border-radius: 999px;
+		background: hsl(var(--foreground));
+		color: hsl(var(--background));
+		font-family: var(--font-sans);
+		font-size: 0.875rem;
+		font-weight: 500;
+		line-height: 1;
+		white-space: nowrap;
+		transition:
+			background-color 0.25s,
+			color 0.25s,
+			border-color 0.25s,
+			transform 0.25s var(--ease-out-expo);
+	}
+	.pill:active {
+		transform: scale(0.97);
+	}
+	.pill .disc {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 999px;
+		background: hsl(var(--accent));
+		color: hsl(var(--on-accent));
+		transition: transform 0.35s var(--ease-out-expo);
+	}
+	.pill.ghost {
+		background: transparent;
+		color: hsl(var(--foreground));
+		border-color: hsl(var(--border));
+	}
+	.pill.ghost:hover {
+		border-color: hsl(var(--foreground));
+	}
+
+	.circle {
+		display: grid;
+		place-items: center;
+		flex: none;
+		width: 2.75rem;
+		height: 2.75rem;
+		border: 1px solid hsl(var(--border));
+		border-radius: 50%;
+		color: hsl(var(--foreground));
+		transition:
+			background-color 0.25s,
+			color 0.25s,
+			border-color 0.25s,
+			transform 0.35s var(--ease-out-expo);
+	}
+	.circle:hover,
+	.group:hover .circle.follow {
+		background: hsl(var(--foreground));
+		color: hsl(var(--background));
+		border-color: hsl(var(--foreground));
+	}
+	.circle.lg {
+		width: clamp(4rem, 8vw, 6.5rem);
+		height: clamp(4rem, 8vw, 6.5rem);
+		font-size: clamp(1.4rem, 2.6vw, 2.3rem);
+	}
+
+	/* Arrow (components/icons/Arrow.tsx) points with `rotate`. When its link, button or card is
+	   hovered, a ↗ inside a circle or disc swings to →; every other arrow nudges its own way. */
+	.arrow {
+		rotate: var(--arrow-rot, 0deg);
+		transition:
+			rotate 0.45s var(--ease-out-expo),
+			translate 0.3s var(--ease-out-expo);
+	}
+	:is(a, button, .group):is(:hover, :focus-visible) .arrow[data-dir="up-right"] {
+		translate: 2px -2px;
+	}
+	:is(a, button, .group):is(:hover, :focus-visible) .arrow[data-dir="right"] {
+		translate: 3px 0;
+	}
+	:is(a, button, .group):is(:hover, :focus-visible) .arrow[data-dir="left"] {
+		translate: -3px 0;
+	}
+	:is(a, button, .group):is(:hover, :focus-visible) .arrow[data-dir="up"] {
+		translate: 0 -3px;
+	}
+	:is(a, button, .group):is(:hover, :focus-visible) .arrow[data-dir="down"] {
+		translate: 0 3px;
+	}
+	:is(a, button, .group):is(:hover, :focus-visible) :is(.circle, .disc) .arrow[data-dir="up-right"],
+	:is(.circle, .disc):is(:hover, :focus-visible) .arrow[data-dir="up-right"] {
+		rotate: 0deg;
+		translate: none;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.arrow {
+			transition: none;
+		}
+	}
+
+	/* Headline words rise out of their own masks (see components/animated/Headline.tsx) */
+	.rise {
+		display: inline-block;
+		overflow: hidden;
+		padding: 0.04em 0.1em 0.22em 0;
+		margin: -0.04em -0.1em -0.22em 0;
+		vertical-align: bottom;
+	}
+	.rise > span {
+		display: inline-block;
+		transform: translateY(130%);
+		transition: transform 0.9s var(--ease-out-expo);
+		transition-delay: calc(var(--i, 0) * 60ms);
+	}
+	html:not(.js) .rise > span,
+	[data-in] .rise > span,
+	.rise-now .rise > span {
+		transform: none;
+	}
+	.rise-now .rise > span {
+		animation: rise-in 0.9s var(--ease-out-expo) both;
+		animation-delay: calc(var(--i, 0) * 60ms + 0.1s);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.rise > span,
+		.rise-now .rise > span {
+			transform: none;
+			transition: none;
+			animation: none;
+		}
+	}
+}
+
+@keyframes rise-in {
+	from {
+		transform: translateY(130%);
+	}
+}
+
+@keyframes shot-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+}
+
+@keyframes spin-turn {
+	0% {
+		opacity: 1;
+	}
+	12.5% {
+		opacity: 0.7;
+	}
+	25% {
+		opacity: 0.45;
+	}
+	37.5% {
+		opacity: 0.18;
+	}
+}
+
+/* ─── What changes in place ───────────────── */
+@layer components {
+	/* Vowtro is at work (components/icons/Spinner.tsx) */
+	.spin rect {
+		opacity: calc(0.2 + var(--i) * 0.1);
+		animation: spin-turn 0.8s steps(1) calc((var(--i) - 8) * 0.1s) infinite;
+	}
+	/* Most things are here before this shows up. */
+	.loading {
+		animation: letter-in 0.3s 0.2s backwards;
+	}
+	.letter-in {
+		animation: letter-in 0.5s var(--ease-out-expo) backwards;
+	}
+	/* Texts and symbols that take turns in one place. The old one leaves before the next has settled. */
+	.swap {
+		grid-area: 1 / 1;
+		opacity: 0;
+		visibility: hidden;
+		translate: 0 -0.3em;
+		transition:
+			opacity 0.12s,
+			translate 0.12s,
+			visibility 0s 0.12s;
+	}
+	.swap.is-shown {
+		opacity: 1;
+		visibility: visible;
+		translate: 0 0;
+		transition:
+			opacity 0.35s 0.08s,
+			translate 0.5s 0.08s var(--ease-out-expo);
+	}
+	/* The product pictures (containers/Screens.tsx) */
+	.shot {
+		grid-area: 1 / 1;
+		transition:
+			opacity 0.35s,
+			translate 0.7s var(--ease-out-expo);
+	}
+	.shot:is(.is-before, .is-after) {
+		opacity: 0;
+		translate: 3rem 0;
+	}
+	.shot.is-before {
+		translate: -3rem 0;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.spin rect,
+		.loading,
+		.letter-in {
+			animation: none;
+		}
+		.swap,
+		.swap.is-shown,
+		.shot {
+			transition: none;
+		}
+	}
+}
+
+@keyframes theme-flip {
+	from {
+		transform: translateY(14px) rotate(-60deg);
+		opacity: 0;
+	}
+}
+
+@layer components {
+	/* The fill behind the chosen one of a few buttons slides to the next. Until its place is known, the button is filled itself. */
+	.glide {
+		position: relative;
+		isolation: isolate;
+	}
+	.glide[data-placed]::before {
+		content: "";
+		position: absolute;
+		inset: 0 auto auto 0;
+		z-index: -1;
+		width: var(--w);
+		height: var(--h);
+		translate: var(--x) var(--y);
+		border-radius: 99px;
+		background: hsl(var(--foreground));
+		transition:
+			translate 0.4s var(--ease-out-expo),
+			width 0.4s var(--ease-out-expo);
+	}
+	.glide[data-placed] :is([aria-pressed="true"], [aria-current="true"], :has(> :checked)) {
+		/* biome-ignore lint/complexity/noImportantStyles: it has to win over the fill the button has until then */
+		background: transparent !important;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.glide[data-placed]::before {
+			transition: none;
+		}
+	}
+}
+
+/* ─── Panels and choices ──────────────────── */
+@layer components {
+	/* A plain card. Words on it stay clear of the dots that a .fig has. */
+	.panel {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid hsl(var(--border));
+		border-radius: var(--radius);
+		background-color: hsl(var(--background));
+	}
+
+	/* Radios with a dot made of one pixel. High-contrast modes keep the browser's own. */
+	@media (forced-colors: none) {
+		.choice {
+			appearance: none;
+			display: grid;
+			place-content: center;
+			flex: none;
+			width: 1.25rem;
+			height: 1.25rem;
+			border: 1.5px solid hsl(var(--foreground) / 0.45);
+			border-radius: 99px;
+			background: hsl(var(--background));
+			cursor: pointer;
+			transition:
+				background-color 0.2s,
+				border-color 0.2s;
+		}
+		.choice::before {
+			content: "";
+			width: 0.5rem;
+			height: 0.5rem;
+			background: hsl(var(--on-accent));
+			scale: 0;
+			transition: scale 0.25s var(--ease-out-expo);
+		}
+		label:hover > .choice {
+			border-color: hsl(var(--accent));
+		}
+		.choice:checked {
+			border-color: hsl(var(--accent));
+			background: hsl(var(--accent));
+		}
+		.choice:checked::before {
+			scale: 1;
+		}
+	}
+
+	/* A select that looks like the other pills. The browser still opens its own list. */
+	.picker {
+		appearance: none;
+		min-width: 0;
+		min-height: 2.75rem;
+		field-sizing: content;
+		padding: 0.5rem 2.75rem 0.5rem 1.125rem;
+		border: 1px solid hsl(var(--border));
+		border-radius: 99px;
+		background:
+			linear-gradient(45deg, transparent 50%, currentColor 50%) right 1.375rem center / 5px 5px
+				no-repeat,
+			linear-gradient(-45deg, transparent 50%, currentColor 50%) right 1.0625rem center / 5px 5px
+				no-repeat,
+			hsl(var(--card));
+		font-weight: 600;
+		text-overflow: ellipsis;
+		cursor: pointer;
+		transition: border-color 0.3s;
+	}
+	.picker:hover {
+		border-color: hsl(var(--foreground) / 0.6);
+	}
+
+	/* A tick made of pixels, the same one the product draws. */
+	.tick {
+		display: inline-block;
+		flex: none;
+		width: 0.95em;
+		height: 0.95em;
+		background: hsl(var(--accent));
+		clip-path: polygon(
+			9.1% 45.5%, 27.3% 45.5%, 27.3% 54.5%, 36.4% 54.5%, 36.4% 63.6%, 45.5% 63.6%, 45.5% 54.5%, 54.5% 54.5%, 54.5% 45.5%, 63.6% 45.5%, 63.6% 36.4%, 72.7% 36.4%, 72.7% 27.3%, 90.9% 27.3%, 90.9% 45.5%, 81.8% 45.5%, 81.8% 54.5%, 72.7% 54.5%, 72.7% 63.6%, 63.6% 63.6%, 63.6% 72.7%, 54.5% 72.7%, 54.5% 81.8%, 36.4% 81.8%, 36.4% 72.7%, 27.3% 72.7%, 27.3% 63.6%, 18.2% 63.6%, 18.2% 54.5%, 9.1% 54.5%
+		);
+	}
+
+	/* A question that opens. The plus is two bars, and one of them turns away. What opens sits in one
+	   plain element after the summary: its row grows from nothing, which every browser can animate. */
+	.fold > summary {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1.5rem;
+		list-style: none;
+		cursor: pointer;
+	}
+	.fold > summary::-webkit-details-marker {
+		display: none;
+	}
+	.fold > summary::after {
+		content: "";
+		flex: none;
+		width: 0.9rem;
+		height: 0.9rem;
+		background:
+			linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat,
+			linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+		transition:
+			background-size 0.4s var(--ease-out-expo),
+			rotate 0.5s var(--ease-out-expo);
+	}
+	.fold[open] > summary::after {
+		rotate: 180deg;
+		background-size:
+			100% 2px,
+			2px 0;
+	}
+	.fold::details-content {
+		display: grid;
+		grid-template-rows: 0fr;
+		opacity: 0;
+		transition:
+			grid-template-rows 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+			opacity 0.25s,
+			content-visibility 0.32s allow-discrete;
+	}
+	.fold[open]::details-content {
+		grid-template-rows: 1fr;
+		opacity: 1;
+		transition:
+			grid-template-rows 0.48s cubic-bezier(0.4, 0, 0.2, 1),
+			opacity 0.3s;
+	}
+	.fold > :not(summary) {
+		min-height: 0;
+		overflow: hidden;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fold > summary::after,
+		.fold::details-content,
+		.fold[open]::details-content {
+			transition: none;
+		}
+	}
+
+	/* The question for an assistant (components/AskAi.tsx): its parts settle one after the other. */
+	.letter {
+		max-height: 21rem;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		mask-image: linear-gradient(to top, transparent, #000 2.5rem);
+	}
+	.fold[open] .letter > * {
+		animation: letter-in 0.55s var(--ease-out-expo) backwards;
+		animation-delay: calc(var(--i, 0) * 70ms);
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.fold[open] .letter > * {
+			animation: none;
+		}
+	}
+}
+
+@keyframes letter-in {
+	from {
+		opacity: 0;
+		transform: translateY(10px);
+	}
+}
+
+/* ─── Drafting sheet ──────────────────────── */
+@layer components {
+	/* Small labels on the dots get a clear edge. */
+	.fig .label {
+		width: fit-content;
+		background: hsl(var(--card));
+		box-shadow: 0 0 0 0.3rem hsl(var(--card));
+	}
+	/* A drawing on a dotted drafting sheet */
+	.fig {
+		position: relative;
+		overflow: hidden;
+		border: 1px solid hsl(var(--border));
+		border-radius: var(--radius);
+		background-color: hsl(var(--card));
+		background-image: radial-gradient(hsl(var(--foreground) / 0.13) 1px, transparent 1.3px);
+		background-size: 18px 18px;
+		background-position: center;
+	}
+}
+
+/* The machine (containers/Machine.tsx). Its own styles are in docs/explainer/src/machine.css. */
+@layer components {
+	.fig .machine.iso {
+		--anatomy-mono: var(--font-geist-mono);
+		overflow: hidden;
+	}
+	/* Dark cables would not show on the night sheet. */
+	.dark .fig .machine.iso {
+		--anatomy-halo-opacity: 0;
+		.cable-edge {
+			stroke: #a394b8;
+		}
+	}
+}
+
+/* The data map (containers/MapDemo.tsx) and the plans (containers/Plans.tsx) */
+@layer components {
+	.map-box {
+		transition:
+			opacity 0.25s,
+			transform 0.6s var(--ease-out-expo);
+	}
+	.map-dim > *,
+	.map-dim.bg-accent {
+		opacity: 0.4;
+	}
+	@starting-style {
+		.map-box {
+			opacity: 0;
+			transform: translateY(12px);
+		}
+	}
+	.map-run {
+		animation: map-run 0.9s linear infinite;
+	}
+	.mark-slot {
+		display: grid;
+		grid-template-rows: 1fr;
+		transition:
+			grid-template-rows 0.5s var(--ease-out-expo),
+			opacity 0.3s;
+	}
+	.mark-slot > * {
+		min-height: 0;
+		overflow: hidden;
+	}
+	.mark-slot.is-gone {
+		grid-template-rows: 0fr;
+		opacity: 0;
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.map-box,
+		.mark-slot {
+			transition: none;
+		}
+		.map-run {
+			animation: none;
+		}
+	}
+}
+
+@keyframes map-run {
+	to {
+		stroke-dashoffset: -12;
+	}
+}
