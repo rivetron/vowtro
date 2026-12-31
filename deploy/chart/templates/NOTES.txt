@@ -1,0 +1,8 @@
+Vowtro runs at {{ .Values.baseURL }}.
+
+The first person to set it up needs the code from the log:
+  kubectl -n {{ .Release.Namespace }} logs deploy/{{ include "vowtro.name" . }}-web | grep setup_code
+{{- if not .Values.backup.enabled }}
+
+This release makes no backups. Use those of your Postgres, or set backup.enabled.
+{{- end }}

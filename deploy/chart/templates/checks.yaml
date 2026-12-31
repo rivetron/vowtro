@@ -1,0 +1,6 @@
+{{- $_ := required "secretName: name the Secret that has VOWTRO_SECRET_KEY and VOWTRO_DATABASE_URL" .Values.secretName }}
+{{- $_ := required "ownerSecretName: name the Secret that has VOWTRO_OWNER_DATABASE_URL" .Values.ownerSecretName }}
+{{- $_ := required "baseURL: give the address people type, such as https://privacy.example.com" .Values.baseURL }}
+{{- if or (eq .Values.systemSecretsName .Values.secretName) (eq .Values.systemSecretsName .Values.ownerSecretName) }}
+{{- fail "systemSecretsName: every admin of Vowtro can use what is in it, so it must be another Secret than the two with Vowtro's own keys" }}
+{{- end }}
