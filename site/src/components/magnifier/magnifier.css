@@ -1,0 +1,152 @@
+/* The magnifier keeps one set of colours: it stands on ink in light mode and on paper in dark mode. */
+@layer components {
+	.magnifier svg {
+		display: block;
+		width: 100%;
+		height: auto;
+		overflow: visible;
+	}
+	.magnifier :is(path, circle) {
+		vector-effect: non-scaling-stroke;
+	}
+	.magnifier .l {
+		fill: none;
+		stroke-width: 1px;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	/* The edges of a part, and the folds inside it */
+	.magnifier :is(.e-paper, .e-steel) {
+		stroke: #1f1230;
+	}
+	.magnifier .e-ink {
+		stroke: #150b24;
+	}
+	.magnifier .e-violet {
+		stroke: #35127a;
+	}
+	.magnifier .c-paper {
+		stroke: #b9aeb6;
+	}
+	.magnifier .c-ink {
+		stroke: #8472a2;
+	}
+	.magnifier .c-violet {
+		stroke: #b996fb;
+	}
+	.magnifier .c-steel {
+		stroke: #918699;
+	}
+	.magnifier .top-paper {
+		fill: #fdfbf7;
+	}
+	.magnifier .top-ink {
+		fill: #6a5886;
+	}
+	.magnifier .top-violet {
+		fill: #a074f6;
+	}
+	.magnifier .top-steel {
+		fill: #e2dee6;
+	}
+	/* Lines on a part */
+	.magnifier .l-mid {
+		stroke: #6d6379;
+	}
+	.magnifier .l-lo {
+		stroke: #a89fb0;
+	}
+	.magnifier .l-faint {
+		stroke: #cfc7cf;
+	}
+	.magnifier .l-dim {
+		stroke: #8472a2;
+	}
+	.magnifier .l-white {
+		stroke: #f1e8ff;
+	}
+	.magnifier .l-accent {
+		stroke: #6f32d2;
+		stroke-width: 1.7px;
+	}
+	.magnifier .hole {
+		fill: #2a1c3e;
+		stroke: #1f1230;
+	}
+	.magnifier .slot {
+		fill: #b9afb8;
+		stroke: #8f8596;
+	}
+	.magnifier .plate {
+		fill: #fffefb;
+		stroke: #a89fb0;
+	}
+	.magnifier .violet {
+		fill: #6f32d2;
+	}
+	.magnifier .screw {
+		fill: #d9d2da;
+		stroke: #6d6379;
+	}
+	.magnifier .dot {
+		fill: #1f1230;
+	}
+	.magnifier .glass {
+		fill: url(#mg-glass);
+		stroke: #1f1230;
+	}
+	.magnifier .shine {
+		fill: none;
+		stroke: #fff;
+		stroke-width: 3px;
+		stroke-linecap: round;
+		opacity: 0.8;
+	}
+	.magnifier .glow {
+		fill: url(#mg-glow);
+	}
+	.magnifier .lamp-off {
+		fill: #4b3a63;
+		stroke: #1f1230;
+	}
+	.magnifier .lamp {
+		fill: #c7a5ff;
+	}
+	.magnifier .halo {
+		fill: #0c0516;
+		opacity: 0.5;
+		filter: blur(12px);
+	}
+	.dark .magnifier .halo {
+		opacity: 0.2;
+	}
+	.magnifier .contact {
+		fill: #2c1c40;
+		opacity: 0.28;
+		filter: blur(3px);
+	}
+	.magnifier .t {
+		fill: #1f1230;
+		font-family: var(--font-mono);
+		font-weight: 600;
+		letter-spacing: 0.04em;
+	}
+	.magnifier .cable {
+		vector-effect: none;
+		fill: none;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.magnifier .cable-edge {
+		stroke: #150b24;
+		stroke-width: 4.8px;
+	}
+	.magnifier .cable-body {
+		stroke: #6a5886;
+		stroke-width: 3px;
+	}
+	.magnifier .cable-shine {
+		stroke: #a593c4;
+		stroke-width: 0.9px;
+	}
+}

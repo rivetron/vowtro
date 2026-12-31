@@ -1,0 +1,78 @@
+/* The machine's look. The film and the website both load it, next to the styles in iso-kit.mjs. */
+.iso.machine {
+	--anatomy-paper: #fbf9f4;
+	--anatomy-face: #fff;
+	--anatomy-top: #fdfcf9;
+	--anatomy-shade-0:#d3ccc4;
+	--anatomy-shade-1:#ddd7cf;
+	--anatomy-shade-2:#e7e2da;
+	--anatomy-shade-3:#f0ece5;
+	--anatomy-hi: #1f1230;
+	--anatomy-mid: #6d6379;
+	--anatomy-lo: #a89fb0;
+	--anatomy-faint: #cfc7cf;
+	--anatomy-halo: #5d5068;
+	--anatomy-halo-opacity: .26;
+	--line: 1; /* thinner where the drawing is small */
+	--anatomy-weight: calc(1.25px * var(--line));
+	--anatomy-mono: "Geist Mono";
+	--vio: #6f32d2;
+	.iso-dots circle { fill: #1f1230; }
+	.iso-line[data-tone="paper"] { stroke: #fff; }
+	.cavity { fill: #3a2b4d; stroke: var(--anatomy-hi); stroke-width: calc(1.1px * var(--line)); }
+	.iso-top { fill: url(#m-top); }
+	.vio .iso-top { fill: url(#m-top-vio); }
+	.ink .iso-top { fill: url(#m-top-ink); }
+	.vio .iso-line { stroke: #35127a; }
+	.ink>.iso-line { stroke: #1f1230; }
+	.ink>.iso-line[data-tone="faint"] { stroke: #8d7da3; }
+	.ball { stroke: var(--anatomy-hi); stroke-width: var(--anatomy-weight); }
+	.ball.vio { stroke: #35127a; }
+	.iso-halo { filter: url(#m-soft-9); }
+	.contact { fill: #4a3a5c; opacity: .3; filter: url(#m-soft-5); }
+	.logo { fill: #b28ff5; }
+	.slot { fill: #b9afb0; stroke: #8f8596; stroke-width: calc(.9px * var(--line)); }
+	.lip { fill: #ddd6cd; stroke: var(--anatomy-mid); stroke-width: calc(1.1px * var(--line)); }
+	.plate { fill: #fffefb; stroke: var(--anatomy-lo); stroke-width: calc(1px * var(--line)); }
+	.tray { fill: #e4ded6; stroke: var(--anatomy-lo); stroke-width: calc(1px * var(--line)); }
+	.screw { fill: #d9d2ca; stroke: var(--anatomy-mid); stroke-width: calc(1px * var(--line)); }
+	.lamp { fill: #8b4df0; stroke: #fff; stroke-width: calc(1px * var(--line)); }
+	.glass { fill: url(#m-glass); stroke: var(--anatomy-hi); stroke-width: calc(1.1px * var(--line)); }
+	.screen { fill: #fffefb; }
+	.field { fill: #fff; stroke: var(--anatomy-lo); stroke-width: calc(1px * var(--line)); }
+	.bubble { fill: #e9e2f4; stroke: var(--anatomy-lo); stroke-width: calc(1px * var(--line)); }
+	.ink-fill { fill: #3a2b4d; }
+	.white-line { fill: none; stroke: #fff; stroke-width: calc(1.6px * var(--line)); stroke-linecap: round; }
+	.eye { fill: #cdb6ff; }
+	.face { fill: #fff; opacity: .95; }
+	.flap { fill: #fffefb; stroke: var(--anatomy-mid); stroke-width: calc(1.25px * var(--line)); stroke-linejoin: round; }
+	.dial-face { fill: url(#m-top); stroke: var(--anatomy-hi); stroke-width: calc(1.1px * var(--line)); }
+	.mark { fill: var(--vio); }
+	.keybow .rim { fill: #c9c0b8; }
+	.keybow .near { fill: url(#m-top); }
+	.keybow .through { fill: #efeae3; }
+	.keybow .edge { fill: none; stroke: var(--anatomy-hi); stroke-width: calc(1.25px * var(--line)); }
+	.keybow.vio .rim { fill: #5524ab; }
+	.keybow.vio .near { fill: url(#m-top-vio); }
+	.keybow.vio .edge { stroke: #35127a; }
+	.cable-shadow { vector-effect: none; fill: none; stroke: #4a3a5c; stroke-width: 8; opacity: .16; filter: url(#m-soft-4); stroke-linecap: round; }
+	.vio-fill { fill: var(--vio); }
+	.vio-line { stroke: var(--vio)!important; }
+	.cable-edge, .cable, .cable-shine { vector-effect: none; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+	.cable-edge { stroke: #1f1230; stroke-width: 8.4; }
+	.cable { stroke: #54436a; stroke-width: 6.6; }
+	.cable-shine { stroke: #8d7da3; stroke-width: 1.6; }
+	.board { fill: #fffefb; }
+	.board-line { fill: none; stroke: #1f1230; stroke-width: calc(1.25px * var(--line)); }
+	.board-side { fill: #cfc6be; stroke: #1f1230; stroke-width: calc(1.1px * var(--line)); stroke-linejoin: round; }
+	.hub { fill: #3a2b4d; stroke: #1f1230; stroke-width: calc(1.25px * var(--line)); }
+	.iso-face-text[data-tone="paper"] { fill: #fff; }
+	.pulse { fill: #efe6ff; stroke: #a57cf5; stroke-opacity: .75; stroke-width: calc(3.5px * var(--line)); }
+	.seal { fill: #fff; stroke: #6d6379; stroke-width: calc(1.4px * var(--line)); }
+	.seal.on { fill: var(--vio); stroke: #35127a; }
+	.banner { fill: #fffefb; stroke: #1f1230; stroke-width: calc(1.1px * var(--line)); }
+	.banner-shadow { fill: #1f1230; opacity: .22; }
+	.lever-edge, .lever { fill: none; stroke-linecap: round; }
+	.lever-edge { stroke: #1f1230; stroke-width: calc(5.4px * var(--line)); }
+	.lever { stroke: #c9c0b8; stroke-width: calc(3px * var(--line)); }
+}
