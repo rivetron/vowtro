@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="{{.Language}}" dir="{{.Direction}}">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>{{.F.Ref}} · {{.F.Company}}</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#17152b,#eeecf8);--quiet:light-dark(#5b5874,#aaa7c2);--line:light-dark(#dcd9ea,#35324c);--page:light-dark(#fbfaff,#13111f)}
+body{margin:0 auto;max-width:60rem;padding:2.5rem 1.25rem 5rem;font:1rem/1.55 system-ui,sans-serif;color:var(--ink);background:var(--page)}
+h1{font-size:2rem;line-height:1.2;margin:0 0 .25rem}h2{margin:3rem 0 .5rem;font-size:1.35rem;border-top:2px solid;padding-top:1rem}h3{margin:1.5rem 0 .5rem;font-size:1rem}
+.quiet{color:var(--quiet)}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.925rem}th,td{text-align:start;vertical-align:top;padding:.45rem .75rem .45rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere;min-width:5rem}th{font-weight:600;color:var(--quiet)}
+dl{display:grid;grid-template-columns:minmax(7rem,14rem) 1fr;margin:0 0 1.25rem;font-size:.925rem}dt,dd{margin:0;padding:.4rem .75rem .4rem 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}dt{color:var(--quiet)}
+@media print{body{padding:0}h2{break-after:avoid}tr,dl{break-inside:avoid}}
+</style>
+<body>
+{{$say := .Say}}{{with .F}}
+<h1>{{index $say "file_title"}}</h1>
+<p class="quiet">{{.Company}} · <bdi>{{.Ref}}</bdi> · <bdi>{{day .MadeAt}}</bdi></p>
+{{with .Person}}<p><bdi>{{.Email}}</bdi> <bdi>{{.Phone}}</bdi> <bdi>{{.ExternalID}}</bdi></p>{{end}}
+{{range .Systems}}
+<h2>{{.Name}}</h2>
+{{range .Tables}}
+<h3><bdi>{{human .Table}}</bdi></h3>
+{{with table .}}{{$columns := .Columns}}{{if .Wide}}{{range .Rows}}<dl>{{range $i, $v := .}}{{if $v}}<dt><bdi>{{human (index $columns $i)}}</bdi></dt><dd dir="auto">{{$v}}</dd>{{end}}{{end}}</dl>
+{{end}}{{else}}<div class="scroll" tabindex="0"><table>{{if .Named}}<thead><tr>{{range .Columns}}<th scope="col"><bdi>{{human .}}</bdi></th>{{end}}</tr></thead>{{end}}
+<tbody>{{range .Rows}}<tr>{{range .}}<td dir="auto">{{.}}</td>{{end}}</tr>
+{{end}}</tbody></table></div>{{end}}{{end}}
+{{end}}{{else}}<p>{{index $say "file_empty"}}</p>{{end}}
+{{if .Uses}}<h2>{{index $say "file_uses"}}</h2><ul>{{range .Uses}}<li><strong>{{.Name}}</strong>{{with .Description}}. {{.}}{{end}}</li>{{end}}</ul>{{end}}
+{{if .SharedWith}}<h2>{{index $say "file_shared"}}</h2><ul>{{range .SharedWith}}<li><strong>{{.Name}}</strong>{{with .Data}}: {{.}}{{end}}{{with .For}} ({{.}}){{end}}</li>{{end}}</ul>{{end}}
+{{if .Agreed}}<h2>{{index $say "file_agreed"}}</h2><ul>{{range .Agreed}}<li>{{.Use}}: <bdi>{{day .From}}{{with .Until}} – {{day .}}{{end}}</bdi></li>{{end}}</ul>{{end}}
+{{if .LeftOut}}<h2>{{index $say "file_left_out"}}</h2><ul>{{range .LeftOut}}<li><bdi>{{.}}</bdi></li>{{end}}</ul>{{end}}
+{{end}}
+</body>
+</html>
