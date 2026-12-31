@@ -1,0 +1,10 @@
+*
+!cmd
+!internal
+!go.mod
+!go.sum
+!ui
+internal/web/dist
+ui/node_modules
+ui/test-results
+ui/playwright-report
