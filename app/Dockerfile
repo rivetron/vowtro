@@ -32,7 +32,7 @@ ENTRYPOINT ["/demo"]
 
 # Makes backups, and tries each of them out. It needs Postgres's own programs, which the app does without.
 # Build it with: --target backup
-FROM postgres:18-alpine@sha256:8b91ad9fee480dd9c050dd82285299bd6922db2a7cf19afb00fdb936ec561ce5 AS backup
+FROM postgres:19-alpine@sha256:6b82e2d3451fb17269ec8993e3aaad8e02f8d729c8c207a0a3cb83a3e938b6b8 AS backup
 COPY --from=build /out/vowtro /usr/local/bin/vowtro
 # Its start script needs gosu to change user. We never do, and it brings an old copy of Go along.
 RUN rm /usr/local/bin/gosu && install -d -o postgres -g postgres -m 700 /backups
