@@ -1,0 +1,173 @@
+# A full try-out with a pretend company. Its passwords are public, so keep it on your own machine.
+#   docker compose -f demo.yaml up -d --build --wait
+name: vowtro-demo
+
+x-key: &key
+  VOWTRO_SECRET_KEY: ZGVtby1vbmx5LWRlbW8tb25seS1kZW1vLW9ubHktMDA=
+
+services:
+  migrate:
+    build: &build
+      context: ../app
+      args:
+        VERSION: "${VERSION:-demo}"
+        # The commercial edition, which is free to try on your own machine: see LICENSING.md.
+        EDITION: ee
+        # Accepts the demo's own licence, which anyone can make. Never build a customer's image with it.
+        LICENCE_KEY: XFPuLVOu1KBsSzkjZzWqpxShhECOOLUaSvYmc+Uz8n0=
+    image: vowtro-demo:latest
+    command: [migrate]
+    environment:
+      <<: *key
+      VOWTRO_DATABASE_URL: &app-login postgres://vowtro_app:demo-app@db:5432/vowtro
+      VOWTRO_OWNER_DATABASE_URL: postgres://vowtro:demo@db:5432/vowtro
+    depends_on: { db: { condition: service_healthy } }
+
+  app:
+    build: *build
+    image: vowtro-demo:latest
+    environment:
+      <<: *key
+      VOWTRO_DATABASE_URL: *app-login
+      VOWTRO_BASE_URL: http://localhost:${DEMO_PORT:-8090}
+      VOWTRO_SESSION_LENGTH: 720h
+      VOWTRO_RECHECK_DELAYS: ${DEMO_RECHECK_DELAYS:-1m,2m,3m}
+      # Long enough to see the clock, and short enough to wait for.
+      VOWTRO_DELETE_DELAY: ${DEMO_DELETE_DELAY:-1m}
+      VOWTRO_POLL_INTERVAL: 200ms
+      VOWTRO_RETRY_BASE: 500ms
+      VOWTRO_ASK_REMINDER_AFTER: ${DEMO_REMINDER_AFTER:-2m}
+      VOWTRO_WHATSAPP_URL: http://company:9000/graph
+      VOWTRO_WHATSAPP_CHAT_URL: http://localhost:${DEMO_COMPANY_PORT:-8091}/phone
+      VOWTRO_TEAM_TOOLS_URL: http://company:9000/tools
+      VOWTRO_SMTP_ADDR: mail:1025
+      VOWTRO_SMTP_FROM: vowtro@demo.example
+      VOWTRO_ANALYTICS_SINK: bigquery
+      VOWTRO_ANALYTICS_INTERVAL: 10s
+      VOWTRO_BIGQUERY_PROJECT: demo
+      VOWTRO_BIGQUERY_DATASET: usage
+      VOWTRO_BIGQUERY_ENDPOINT: http://bigquery:9050
+    ports: ["127.0.0.1:${DEMO_PORT:-8090}:8080"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Backups of the demo go into a volume, so they outlive the database, which is only in memory.
+  backup:
+    build:
+      <<: *build
+      target: backup
+    image: vowtro-demo-backup:latest
+    environment:
+      <<: *key
+      VOWTRO_DATABASE_URL: postgres://vowtro:demo@db:5432/vowtro
+      VOWTRO_JOURNAL_EVERY: 1m
+    volumes: ["backups:/backups"]
+    depends_on: { migrate: { condition: service_completed_successfully } }
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  company:
+    build:
+      <<: *build
+      target: demo
+    image: vowtro-demo-company:latest
+    environment:
+      <<: *key
+      DEMO_DATABASE_URL: postgres://vowtro:demo@db:5432/postgres
+      DEMO_VOWTRO_URL: http://app:8080
+      DEMO_SELF_URL: http://company:9000
+      DEMO_PUBLIC_VOWTRO_URL: http://localhost:${DEMO_PORT:-8090}
+      DEMO_PUBLIC_URL: http://localhost:${DEMO_COMPANY_PORT:-8091}
+    ports: ["127.0.0.1:${DEMO_COMPANY_PORT:-8091}:9000"]
+    depends_on:
+      app: { condition: service_healthy }
+      loyalty: { condition: service_healthy }
+      profiles: { condition: service_healthy }
+      analytics: { condition: service_healthy }
+      sessions: { condition: service_healthy }
+      events: { condition: service_healthy }
+      search: { condition: service_healthy }
+      metrics: { condition: service_healthy }
+
+  db:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: vowtro, POSTGRES_DB: vowtro, POSTGRES_PASSWORD: demo }
+    healthcheck: { test: pg_isready -U vowtro -d vowtro, interval: 5s, start_period: 30s, start_interval: 500ms }
+    tmpfs: /var/lib/postgresql
+
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:${DEMO_MAIL_PORT:-8092}:8025"]
+
+  bigquery:
+    image: ghcr.io/goccy/bigquery-emulator:latest
+    command: ["--project=demo", "--dataset=usage"]
+    ports: ["127.0.0.1:${DEMO_BIGQUERY_PORT:-8093}:9050"]
+
+  # The company's other stores. Each has a port on this computer, so a database app such as DBX can show what Vowtro
+  # does in them. The ports start with DEMO_STORES: 8101 to 8108.
+  shop-port:
+    image: alpine/socat:latest
+    command: ["tcp-listen:5432,fork,reuseaddr", "tcp-connect:db:5432"]
+    ports: ["127.0.0.1:${DEMO_STORES:-81}01:5432"]
+
+  loyalty:
+    image: mariadb:11.4
+    command: [--innodb-buffer-pool-size=32M, --performance-schema=off]
+    environment: { MARIADB_ROOT_PASSWORD: demo-store, MARIADB_DATABASE: loyalty }
+    healthcheck: { test: [CMD, healthcheck.sh, --connect, --innodb_initialized], interval: 10s, start_period: 60s, start_interval: 1s }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}02:3306"]
+
+  profiles:
+    image: mongo:8.0
+    command: [--wiredTigerCacheSizeGB, "0.25", --quiet]
+    environment: { MONGO_INITDB_ROOT_USERNAME: demo, MONGO_INITDB_ROOT_PASSWORD: demo-store }
+    # The server that only runs during the setup listens on 127.0.0.1, so the check uses the name.
+    healthcheck: { test: [CMD-SHELL, 'mongosh --quiet mongodb://$$(hostname):27017 --eval "db.hello().ok"'], interval: 30s, timeout: 10s, start_period: 60s, start_interval: 2s }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}03:27017"]
+
+  analytics:
+    image: clickhouse/clickhouse-server:latest
+    environment: { CLICKHOUSE_USER: demo, CLICKHOUSE_PASSWORD: demo-store, CLICKHOUSE_DB: analytics }
+    healthcheck: { test: [CMD, clickhouse, client, --user, demo, --password, demo-store, -q, select 1], interval: 30s, start_period: 60s, start_interval: 1s }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}04:8123"]
+
+  sessions:
+    image: redis:8-alpine
+    command: [redis-server, --requirepass, demo-store, --save, ""]
+    healthcheck: { test: [CMD, redis-cli, -a, demo-store, --no-auth-warning, ping], interval: 10s, start_period: 30s, start_interval: 500ms }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}05:6379"]
+
+  events:
+    image: apache/kafka-native:latest
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@localhost:9093
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENERS: INSIDE://:9092,CONTROLLER://:9093,OUTSIDE://:9094
+      KAFKA_ADVERTISED_LISTENERS: INSIDE://events:9092,OUTSIDE://localhost:${DEMO_STORES:-81}06
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INSIDE:PLAINTEXT,CONTROLLER:PLAINTEXT,OUTSIDE:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INSIDE
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+    healthcheck: { test: [CMD, nc, -z, localhost, "9092"], interval: 10s, start_period: 60s, start_interval: 500ms }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}06:9094"]
+
+  search:
+    image: qdrant/qdrant:latest
+    environment: { QDRANT__SERVICE__API_KEY: demo-store, QDRANT__TELEMETRY_DISABLED: "true" }
+    healthcheck: { test: [CMD, bash, -c, "echo > /dev/tcp/127.0.0.1/6333"], interval: 10s, start_period: 30s, start_interval: 500ms }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}07:6333"]
+
+  metrics:
+    image: victoriametrics/victoria-metrics:latest
+    command: [-httpAuth.username=demo, -httpAuth.password=demo-store, -search.latencyOffset=1s, -retentionPeriod=100d]
+    healthcheck: { test: [CMD, wget, -qO-, "http://127.0.0.1:8428/health"], interval: 10s, start_period: 30s, start_interval: 500ms }
+    ports: ["127.0.0.1:${DEMO_STORES:-81}08:8428"]
+
+volumes:
+  backups:
