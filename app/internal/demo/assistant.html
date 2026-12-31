@@ -1,0 +1,143 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Ask an assistant · Pretend company</title><link rel="icon" href="data:,">
+<style>
+:root { --ink: #1f1230; --paper: #f2eee7; --card: #fff; --line: #ddd5ea; --quiet: #665877; --accent: #6f32d2; --out: cubic-bezier(.22, 1, .36, 1); }
+* { box-sizing: border-box; }
+body { font: 16px/1.5 system-ui; max-width: 72rem; margin: 2rem auto; padding: 0 1rem; color: var(--ink); background: var(--paper); }
+h1, h2 { margin: 0 0 .25rem; }
+h2 { font-size: 1.1rem; }
+p { margin: 0 0 1rem; max-width: 70ch; }
+a { color: #5b25b5; }
+button { font: inherit; cursor: pointer; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.page { display: grid; gap: 1.5rem; margin-top: 1.5rem; }
+@media (min-width: 56rem) { .page { grid-template-columns: 19rem minmax(0, 1fr); align-items: start; } }
+.page > * { min-width: 0; }
+
+#questions { display: grid; gap: .4rem; margin: .75rem 0 0; padding: 0; list-style: none; }
+#questions button { width: 100%; min-height: 2.75rem; padding: .55rem .9rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); color: inherit; text-align: left; transition: border-color .2s, transform .2s var(--out); }
+#questions button:hover { border-color: var(--accent); }
+#questions button:active { transform: scale(.985); }
+#questions button[aria-disabled=true] { cursor: default; opacity: .55; }
+
+#chat { display: flex; flex-direction: column; gap: .9rem; height: min(38rem, 78vh); padding: 1.25rem; overflow-y: auto; border: 1px solid var(--line); border-radius: 1.25rem; background: var(--card); }
+#chat > * { flex: none; animation: in .45s var(--out) backwards; }
+@keyframes in { from { opacity: 0; transform: translateY(10px); } }
+#empty { margin: auto; color: var(--quiet); text-align: center; }
+.me { align-self: end; max-width: 85%; padding: .55rem 1rem; border-radius: 1.1rem 1.1rem .3rem 1.1rem; background: var(--accent); color: #fff; }
+.call { display: flex; align-items: center; gap: .6rem; color: var(--quiet); font-size: .9rem; }
+.call code { color: var(--ink); }
+details.call { display: block; border: 1px solid var(--line); border-radius: .8rem; }
+summary { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem .6rem; min-height: 2.5rem; padding: .35rem .8rem; cursor: pointer; }
+summary::marker { content: ""; }
+summary::-webkit-details-marker { display: none; }
+summary u { margin-left: auto; }
+.dot { width: .6rem; height: .6rem; background: #1f7a4c; }
+pre { margin: 0; padding: .8rem; max-height: 16rem; overflow: auto; border-top: 1px solid var(--line); color: var(--ink); font: 12.5px/1.55 ui-monospace, monospace; }
+.said { max-width: 60ch; }
+.said p, .said ul { margin: 0; }
+.said ul { margin-top: .4rem; padding-left: 1.2rem; }
+.bad { color: #a3241c; }
+
+.wait { width: 1rem; height: 1rem; color: var(--accent); }
+.wait rect { animation: turn .8s steps(1) infinite; animation-delay: calc(var(--i) * .1s - .8s); }
+@keyframes turn { 0% { opacity: 1; } 12.5% { opacity: .7; } 25% { opacity: .45; } 37.5% { opacity: .15; } }
+
+#own { margin-top: 2rem; }
+.copy { display: grid; gap: .75rem; padding: 1rem; border: 1px solid var(--line); border-radius: 1rem; background: var(--card); }
+.copy code { overflow-wrap: anywhere; font: 13px/1.6 ui-monospace, monospace; }
+.copy button { justify-self: start; padding: .5rem 1rem; border: 0; border-radius: 99px; background: var(--accent); color: #fff; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } .wait rect { opacity: calc(.2 + var(--i) * .1); } }
+</style>
+
+<main>
+<p><a href="/">Pretend company</a></p>
+<h1>Ask an AI assistant about your privacy work</h1>
+<p>Assistants such as Claude can connect to Vowtro through MCP, a common way to give them tools. Pick a question and see
+what the assistant asks Vowtro, and everything it gets back.</p>
+<p><strong>No AI model runs on this page.</strong> The questions to Vowtro and its replies are real. A few lines of code put them
+into sentences, where Claude would use its own words.</p>
+
+<div class="page">
+<section>
+<h2>Pick a question</h2>
+<ul id="questions">{{range $i, $q := .Questions}}<li><button type="button" data-q="{{$i}}">{{$q.Text}}</button></li>{{end}}</ul>
+</section>
+<section id="chat" role="log" aria-label="Conversation" tabindex="0"><p id="empty">Your questions and the answers show up here.</p></section>
+</div>
+
+<section id="own">
+<h2>Connect your own</h2>
+<p>Run this once in a terminal, then ask Claude Code the same questions. The key is for this demo only and changes when the demo restarts.
+In Vowtro you find the same under <a href="{{.Vowtro}}/settings?tab=assistant">Settings, AI assistant</a>.</p>
+<div class="copy"><code id="command">claude mcp add --transport http vowtro {{.Vowtro}}/mcp --header "Authorization: Bearer {{.Key}}"</code><button type="button" id="copy">Copy</button></div>
+</section>
+</main>
+
+<script>
+const chat = document.getElementById("chat");
+const buttons = [...document.querySelectorAll("[data-q]")];
+const ring = [[0, 0], [1, 0], [2, 0], [2, 1], [2, 2], [1, 2], [0, 2], [0, 1]];
+const wait = `<svg class="wait" viewBox="0 0 11 11" fill="currentColor" aria-hidden="true">${ring.map(([x, y], i) => `<rect x="${x * 4}" y="${y * 4}" width="3" height="3" style="--i:${i}"/>`).join("")}</svg>`;
+const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+function el(tag, className, ...inside) {
+	const e = document.createElement(tag);
+	e.className = className;
+	e.append(...inside);
+	return e;
+}
+function add(e) {
+	document.getElementById("empty")?.remove();
+	chat.append(e);
+	chat.scrollTo({ top: chat.scrollHeight, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+	return e;
+}
+function waiting(text) {
+	const e = el("div", "call");
+	e.innerHTML = wait;
+	e.append(text);
+	return add(e);
+}
+let busy = false;
+async function ask(button) {
+	if (busy) return;
+	busy = true;
+	for (const b of buttons) b.setAttribute("aria-disabled", "true");
+	add(el("p", "me", button.textContent)).style.margin = 0;
+	let line = waiting("Connecting to Vowtro");
+	try {
+		const [res] = await Promise.all([fetch(`/assistant/${button.dataset.q}`, { method: "POST" }), pause(500)]);
+		if (!res.ok) throw new Error(await res.text());
+		const { answer, calls } = await res.json();
+		for (const c of calls) {
+			line.remove();
+			const code = el("code", "", c.tool);
+			line = waiting("Asking for ");
+			line.append(code);
+			await pause(650);
+			line.remove();
+			const input = Object.keys(c.input).length ? ` with ${JSON.stringify(c.input)}` : "";
+			const [dot, name] = [el("span", "dot"), el("code", "", c.tool)];
+			const top = el("summary", "", dot, name, `${input ? `${input}, ` : ""}answered in ${c.took_ms} ms`, el("u", "", "See the reply"));
+			const json = el("pre", "", JSON.stringify(c.output, null, 2));
+			json.tabIndex = 0;
+			add(el("details", "call", top, json));
+			line = el("i", "");
+		}
+		const text = el("div", "said", el("p", "", answer.text));
+		if (answer.points?.length) text.append(el("ul", "", ...answer.points.map((p) => el("li", "", p))));
+		add(text);
+	} catch (e) {
+		line.remove();
+		add(el("p", "said bad", e.message));
+	}
+	busy = false;
+	for (const b of buttons) b.removeAttribute("aria-disabled");
+}
+for (const b of buttons) b.onclick = () => ask(b);
+document.getElementById("copy").onclick = async (e) => {
+	await navigator.clipboard.writeText(document.getElementById("command").textContent);
+	e.target.textContent = "Copied";
+};
+</script>
+</html>
