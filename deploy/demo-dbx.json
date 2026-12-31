@@ -1,0 +1,117 @@
+{
+	"connections": [
+		{
+			"id": "vowtro-demo-shop",
+			"name": "Shop (PostgreSQL)",
+			"db_type": "postgres",
+			"host": "127.0.0.1",
+			"port": 8101,
+			"username": "vowtro",
+			"password": "demo",
+			"database": "shop"
+		},
+		{
+			"id": "vowtro-demo-loyalty",
+			"name": "Loyalty points (MariaDB)",
+			"db_type": "mysql",
+			"host": "127.0.0.1",
+			"port": 8102,
+			"username": "root",
+			"password": "demo-store",
+			"database": "loyalty"
+		},
+		{
+			"id": "vowtro-demo-profiles",
+			"name": "App profiles (MongoDB)",
+			"db_type": "mongodb",
+			"host": "127.0.0.1",
+			"port": 8103,
+			"username": "demo",
+			"password": "demo-store",
+			"database": "app"
+		},
+		{
+			"id": "vowtro-demo-views",
+			"name": "Page views (ClickHouse)",
+			"db_type": "clickhouse",
+			"host": "127.0.0.1",
+			"port": 8104,
+			"username": "demo",
+			"password": "demo-store",
+			"database": "analytics"
+		},
+		{
+			"id": "vowtro-demo-sessions",
+			"name": "Sessions and carts (Redis)",
+			"db_type": "redis",
+			"host": "127.0.0.1",
+			"port": 8105,
+			"username": "",
+			"password": "demo-store"
+		},
+		{
+			"id": "vowtro-demo-events",
+			"name": "Event stream (Kafka)",
+			"db_type": "mq",
+			"host": "127.0.0.1",
+			"port": 8106,
+			"username": "",
+			"password": "",
+			"driver_profile": "kafka",
+			"external_config": {
+				"systemKind": "kafka",
+				"adminUrl": "",
+				"auth": {
+					"kind": "none"
+				},
+				"extra": {
+					"bootstrapServers": "127.0.0.1:8106",
+					"securityProtocol": "PLAINTEXT"
+				}
+			}
+		},
+		{
+			"id": "vowtro-demo-search",
+			"name": "Support search (Qdrant)",
+			"db_type": "qdrant",
+			"host": "127.0.0.1",
+			"port": 8107,
+			"username": "",
+			"password": "demo-store"
+		},
+		{
+			"id": "vowtro-demo-metrics",
+			"name": "App metrics (VictoriaMetrics)",
+			"db_type": "victoriametrics",
+			"host": "127.0.0.1",
+			"port": 8108,
+			"username": "demo",
+			"password": "demo-store"
+		}
+	],
+	"layout": {
+		"groups": [
+			{
+				"id": "vowtro-demo",
+				"name": "Vowtro demo",
+				"collapsed": false
+			}
+		],
+		"order": [
+			{
+				"type": "group",
+				"id": "vowtro-demo",
+				"connectionIds": [
+					"vowtro-demo-shop",
+					"vowtro-demo-loyalty",
+					"vowtro-demo-profiles",
+					"vowtro-demo-views",
+					"vowtro-demo-sessions",
+					"vowtro-demo-events",
+					"vowtro-demo-search",
+					"vowtro-demo-metrics"
+				]
+			}
+		]
+	}
+}
