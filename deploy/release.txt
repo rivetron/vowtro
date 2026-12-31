@@ -1,0 +1,46 @@
+Vowtro {version}, commercial edition, built from commit {commit}. Its licence is in LICENCE.txt.
+
+Check it first
+  First installation:  ./verify.sh
+                       Compare the key it prints with the one we gave you another way, such as on a call.
+  Update:              run the verify.sh you already have, with the folder of this release:
+                       cd <your installation> && ./verify.sh <this folder>
+
+Install
+  docker load -i image-amd64.tar.gz      (image-arm64.tar.gz on an ARM server)
+  ./setup.sh
+  Set VOWTRO_BASE_URL in .env.
+  docker compose up -d --wait
+  docker compose logs app | grep setup_code
+
+Databases that only have a Java driver, such as Db2 or SAP HANA
+  docker load -i bridge-amd64.tar.gz
+  ./setup.sh bridge
+  Put the driver of your database, a .jar file, into bridge/drivers.
+  docker compose up -d --wait
+
+A backup every night, tried out each time
+  docker load -i backup-amd64.tar.gz
+  ./setup.sh backup
+  docker compose up -d --wait
+
+Update, in the folder of your installation, after the check above
+  ./backup.sh
+  docker load -i <this folder>/image-amd64.tar.gz
+  cp <this folder>/compose.yaml <this folder>/*.sh <this folder>/.env.example .
+  ./setup.sh
+  docker compose up -d --wait
+  Your .env and your data stay. If .env sets VOWTRO_IMAGE, change it to vowtro:{version}.
+  With the bridge: docker load -i <this folder>/bridge-amd64.tar.gz too. With nightly backups: backup-amd64.tar.gz.
+
+What is inside
+  image-*.tar.gz       the program, for the two kinds of server
+  bridge-*.tar.gz      optional, for databases that only have a Java driver
+  backup-*.tar.gz      optional, makes a backup every night
+  monitoring/          alert rules for Prometheus
+  chart/               a Helm chart for Kubernetes. Push the images to a registry of yours first
+  parts/*.spdx.json    every open source part and its version, to check against lists of known problems
+  LICENCE.txt          the licence of the commercial edition
+  NOTICES.txt          the licences of the open source parts
+  SHA256SUMS(.sig)     the sum of every file, and our signature over them
+  Postgres comes from Docker Hub and not from us. "docker compose pull db" fetches its security fixes.
